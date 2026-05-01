@@ -18,8 +18,8 @@ CREATE TABLE saved_recipes (
     user_id INT NOT NULL,
     recipe_id INT NOT NULL,
     PRIMARY KEY (user_id, recipe_id),
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
-    FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id)
 );
 
 CREATE TABLE notes (
@@ -44,9 +44,9 @@ CREATE TABLE shopping_list (
 
 CREATE TABLE recipe_extra (
     recipe_id INT PRIMARY KEY,
-    cook_time_minutes INT,
-    avg_rating DECIMAL(3,2),
-    review_count INT,
-    image_url TEXT,
-    FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
+    prep_time INT,
+    cook_time INT,
+    total_time INT,
+    servings INT,
+    FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) 
 );
