@@ -27,3 +27,7 @@ replay_pid*
 .vscode
 target
 .DS_Store
+
+# frontend
+frontend/node_modules
+frontend/dist

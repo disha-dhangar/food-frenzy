@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class temp {
 
-    @GetMapping("/")
-    public String home() {
+    @GetMapping("/api/hello")
+    public String hello() {
         return "Hello there :D";
     }
 }

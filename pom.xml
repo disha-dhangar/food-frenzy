@@ -60,6 +60,63 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+
+			<!--
+				frontend-maven-plugin: automatically builds the React frontend
+				as part of the Maven lifecycle, before the Java code compiles.
+
+				It runs three steps in order:
+				  1. Downloads Node.js into target/node (doesn't touch your system Node)
+				  2. Runs "npm install" in src/main/frontend
+				  3. Runs "npm run build" in src/main/frontend
+				     → output goes to src/main/resources/static/ (configured in vite.config.js)
+
+				TO RUN THE FULL APP FROM INTELLIJ:
+				  Option A (recommended): Settings → Build, Execution, Deployment →
+				    Build Tools → Maven → Runner → check "Delegate IDE build/run
+				    actions to Maven". Then the normal Run button on App.java works.
+				  Option B: Use the Maven panel → Plugins → spring-boot → spring-boot:run
+				  Option C: Terminal → mvn spring-boot:run
+			-->
+			<plugin>
+				<groupId>com.github.eirslett</groupId>
+				<artifactId>frontend-maven-plugin</artifactId>
+				<version>1.15.0</version>
+				<configuration>
+					<workingDirectory>src/main/frontend</workingDirectory>
+					<!-- Node is installed inside target/ so it doesn't affect the system -->
+					<installDirectory>target</installDirectory>
+				</configuration>
+				<executions>
+					<!-- Step 1: download Node.js v22 (runs at generate-resources phase) -->
+					<execution>
+						<id>install node and npm</id>
+						<goals>
+							<goal>install-node-and-npm</goal>
+						</goals>
+						<configuration>
+							<nodeVersion>v22.15.0</nodeVersion>
+						</configuration>
+					</execution>
+					<!-- Step 2: npm install (install frontend dependencies) -->
+					<execution>
+						<id>npm install</id>
+						<goals>
+							<goal>npm</goal>
+						</goals>
+					</execution>
+					<!-- Step 3: npm run build (outputs to src/main/resources/static/) -->
+					<execution>
+						<id>npm build</id>
+						<goals>
+							<goal>npm</goal>
+						</goals>
+						<configuration>
+							<arguments>run build</arguments>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 		</plugins>
 	</build>
 
