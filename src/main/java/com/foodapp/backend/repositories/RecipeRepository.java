@@ -7,6 +7,11 @@ import java.util.List;
 
 public interface RecipeRepository extends JpaRepository<Recipe, Integer> {
     List<Recipe> findByNameContainingIgnoreCase(String name);
+
     List<Recipe> findByAreaIgnoreCase(String area);
+
     List<Recipe> findByCategoryIgnoreCase(String category);
+
+    boolean existsByName(String name);
+
 }

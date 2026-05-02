@@ -42,17 +42,20 @@ public class RecipeController {
         return recipeRepository.findByCategoryIgnoreCase(category);
     }
     
+    // KM: IDK if this is one we need for our app functionality 
     @PostMapping
     public Recipe createRecipe(@RequestBody Recipe recipe) {
         return recipeRepository.save(recipe);
     }
 
+    // KM: IDK if this is one we need for our app functionality
     @PutMapping("/{id}")
     public Recipe updateRecipe(@PathVariable Integer id, @RequestBody Recipe recipe) {
         recipe.setRecipeId(id);
         return recipeRepository.save(recipe);
     }
 
+    // KM: IDK if this is one we need for our app functionality
     @DeleteMapping("/{id}")
     public void deleteRecipe(@PathVariable Integer id) {
         recipeRepository.deleteById(id);
