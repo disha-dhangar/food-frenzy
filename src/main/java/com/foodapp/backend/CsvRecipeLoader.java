@@ -27,12 +27,11 @@ public class CsvRecipeLoader implements CommandLineRunner {
         ClassPathResource resource = new ClassPathResource("Multi_Cuisine_Recipe_Dataset.csv");
 
         try (
-            Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-            CSVParser csvParser = CSVFormat.DEFAULT
-                    .withFirstRecordAsHeader()
-                    .withTrim()
-                    .parse(reader)
-        ) {
+                Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+                CSVParser csvParser = CSVFormat.DEFAULT
+                        .withFirstRecordAsHeader()
+                        .withTrim()
+                        .parse(reader)) {
             for (CSVRecord record : csvParser) {
                 Recipe recipe = new Recipe();
                 recipe.setName(record.get("name"));
@@ -41,7 +40,9 @@ public class CsvRecipeLoader implements CommandLineRunner {
                 recipe.setIngredients(record.get("ingredients"));
                 recipe.setSteps(record.get("steps"));
 
-                recipeRepository.save(recipe);
+                if (!recipeRepository.existsByName(recipe.getName())) {
+                    recipeRepository.save(recipe);
+                }
             }
         }
 
