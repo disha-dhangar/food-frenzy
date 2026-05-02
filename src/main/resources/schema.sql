@@ -1,3 +1,4 @@
+CREATE DATABASE IF NOT EXISTS recipevault;
 USE recipevault;
 
 CREATE TABLE if not exists recipes (
