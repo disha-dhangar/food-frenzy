@@ -1,4 +1,3 @@
-USE recipevault;
 
 CREATE TABLE if not exists recipes (
     recipe_id INT PRIMARY KEY AUTO_INCREMENT,
