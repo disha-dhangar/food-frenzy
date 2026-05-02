@@ -1,7 +1,9 @@
 package com.foodapp.backend;
 
-import com.foodapp.backend.entities.Recipe;
-import com.foodapp.backend.repositories.RecipeRepository;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -9,9 +11,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
+import com.foodapp.backend.entities.Recipe;
+import com.foodapp.backend.repositories.RecipeRepository;
 
 @Component
 public class CsvRecipeLoader implements CommandLineRunner {
@@ -24,6 +25,11 @@ public class CsvRecipeLoader implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
+        if (recipeRepository.count() > 0) {
+            System.out.println("Recipes already loaded. Skipping CSV import.");
+            return;
+        }
+
         ClassPathResource resource = new ClassPathResource("Multi_Cuisine_Recipe_Dataset.csv");
 
         try (
@@ -46,6 +52,6 @@ public class CsvRecipeLoader implements CommandLineRunner {
             }
         }
 
+        System.out.println("CSV recipes loaded successfully.");
     }
-
 }
