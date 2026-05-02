@@ -1,7 +1,7 @@
 // SignupPage.jsx — create a new account
 // Works with: context/AuthContext.jsx, App.css
 // Backend integration: AuthContext calls authService.signup(), which will call POST /api/auth/signup
-
+import React from "react";
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';

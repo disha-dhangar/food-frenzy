@@ -1,7 +1,7 @@
 // RecipeDetailPage.jsx — shows full recipe info: image, ingredients, instructions, and user actions
 // Works with: recipeService.js, userDataService.js, context/AuthContext.jsx, App.css
 // Backend integration: update getRecipeById, toggleSavedRecipe, addShoppingItem in their service files
-
+import React from "react";
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getRecipeById } from '../services/recipeService';

@@ -1,7 +1,7 @@
 // RecipeCard.jsx — reusable card used on BrowsePage and SavedPage
 // Works with: App.css, pages/BrowsePage.jsx, pages/SavedPage.jsx
 // No backend changes needed — receives data as props
-
+import React from "react";
 import { Link } from 'react-router-dom';
 
 // Props:
