@@ -18,7 +18,7 @@ export default function LoginPage() {
     e.preventDefault();
     setError('');
 
-    const result = login(email, password);
+    const result = await login(email, password);
     if (result.success) {
       navigate('/');
     } else {

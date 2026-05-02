@@ -29,7 +29,7 @@ export default function SignupPage() {
       return;
     }
 
-    const result = signup(name, email, password);
+    const result = await signup(name, email, password);
     if (result.success) {
       navigate('/');
     } else {

@@ -14,6 +14,7 @@ import SignupPage       from './pages/SignupPage';
 import SavedPage        from './pages/SavedPage';
 import ShoppingPage     from './pages/ShoppingPage';
 import NoteEditorPage   from './pages/NoteEditorPage';
+import ProfilePage      from './pages/ProfilePage';
 
 import './App.css';
 
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/saved"     element={<ProtectedRoute><SavedPage /></ProtectedRoute>} />
           <Route path="/shopping"  element={<ProtectedRoute><ShoppingPage /></ProtectedRoute>} />
           <Route path="/notes/:recipeId" element={<ProtectedRoute><NoteEditorPage /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProfilePage />} />
 
           {/* Catch-all: redirect unknown routes to browse */}
           <Route path="*" element={<Navigate to="/" replace />} />

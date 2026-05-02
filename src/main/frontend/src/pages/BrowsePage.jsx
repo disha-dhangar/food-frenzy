@@ -1,53 +1,43 @@
-// BrowsePage.jsx — landing page, shows all recipes with search and filtering
-// Works with: recipeService.js, components/RecipeCard.jsx, App.css
-// Backend integration: getRecipes() in recipeService.js will call GET /api/recipes
+// BrowsePage.jsx — browse and search all recipes from the database
+// Backend: GET /api/recipes (all), GET /api/recipes/search?name=... (search)
+// Clicking a recipe navigates to /recipe/:recipeId
 
 import { useState, useEffect } from 'react';
 import RecipeCard from '../components/RecipeCard';
-import { getRecipes } from '../services/recipeService';
+import { getRecipes, searchRecipes } from '../services/recipeService';
 
 const CATEGORIES = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert'];
 const CUISINES   = ['Italian', 'Mexican', 'Japanese', 'Indian', 'American', 'Mediterranean'];
-const DIETS      = ['vegetarian', 'vegan', 'gluten-free', 'dairy-free'];
 
 export default function BrowsePage() {
-  const [recipes, setRecipes] = useState([]);
-  const [search, setSearch]   = useState('');
-
-  // Single-select filters
+  const [recipes, setRecipes]               = useState([]);
+  const [loading, setLoading]               = useState(true);
+  const [error, setError]                   = useState(null);
+  const [search, setSearch]                 = useState('');
   const [activeCategory, setActiveCategory] = useState(null);
   const [activeCuisine, setActiveCuisine]   = useState(null);
-  // Multi-select for dietary tags
-  const [activeDiets, setActiveDiets]       = useState([]);
 
-  // Load all recipes when the page first mounts
+  // Re-fetch from the database whenever the search text changes
   useEffect(() => {
-    getRecipes().then((data) => setRecipes(data));
-  }, []);
+    setLoading(true);
+    setError(null);
+    const request = search.trim() ? searchRecipes(search) : getRecipes();
+    request
+      .then((data) => {
+        setRecipes(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        setError('Could not load recipes. Is the server running?');
+        setLoading(false);
+      });
+  }, [search]);
 
-  // Toggle a dietary tag on/off (multi-select)
-  function toggleDiet(tag) {
-    setActiveDiets((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    );
-  }
-
-  // Derive filtered list from all recipes on every render — no extra state needed
+  // Category and cuisine filters applied client-side on the DB results
   const filtered = recipes.filter((r) => {
-    // Search matches title, cuisine, or category
-    const q = search.toLowerCase();
-    const matchesSearch =
-      !q ||
-      r.title.toLowerCase().includes(q) ||
-      r.cuisine.toLowerCase().includes(q) ||
-      r.category.toLowerCase().includes(q);
-
     const matchesCategory = !activeCategory || r.category === activeCategory;
     const matchesCuisine  = !activeCuisine  || r.cuisine  === activeCuisine;
-    // Every active dietary tag must be present in the recipe's tags
-    const matchesDiet = activeDiets.every((tag) => r.dietaryTags.includes(tag));
-
-    return matchesSearch && matchesCategory && matchesCuisine && matchesDiet;
+    return matchesCategory && matchesCuisine;
   });
 
   return (
@@ -57,7 +47,6 @@ export default function BrowsePage() {
         <p>Find something delicious to make tonight.</p>
       </div>
 
-      {/* Search bar */}
       <div className="search-bar">
         <input
           type="text"
@@ -67,7 +56,6 @@ export default function BrowsePage() {
         />
       </div>
 
-      {/* Filter pills — inline in this page instead of a separate component */}
       <div className="filter-bar">
         <div className="filter-group">
           <span className="filter-label">Category</span>
@@ -94,33 +82,30 @@ export default function BrowsePage() {
             </button>
           ))}
         </div>
-
-        <div className="filter-group">
-          <span className="filter-label">Diet</span>
-          {DIETS.map((tag) => (
-            <button
-              key={tag}
-              className={`filter-pill ${activeDiets.includes(tag) ? 'active' : ''}`}
-              onClick={() => toggleDiet(tag)}
-            >
-              {tag}
-            </button>
-          ))}
-        </div>
       </div>
 
-      <p className="results-count">Showing {filtered.length} of {recipes.length} recipes</p>
+      {loading && <p className="results-count">Loading recipes...</p>}
 
-      {filtered.length === 0 ? (
-        <div className="empty-state">
-          <p>No recipes match your search or filters.</p>
-        </div>
-      ) : (
-        <div className="recipe-grid">
-          {filtered.map((recipe) => (
-            <RecipeCard key={recipe.recipeId} recipe={recipe} />
-          ))}
-        </div>
+      {error && <div className="form-error">{error}</div>}
+
+      {!loading && !error && (
+        <>
+          <p className="results-count">
+            Showing {filtered.length} of {recipes.length} recipes
+          </p>
+
+          {filtered.length === 0 ? (
+            <div className="empty-state">
+              <p>No recipes match your search or filters.</p>
+            </div>
+          ) : (
+            <div className="recipe-grid">
+              {filtered.map((recipe) => (
+                <RecipeCard key={recipe.recipeId} recipe={recipe} />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

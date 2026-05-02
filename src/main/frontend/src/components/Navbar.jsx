@@ -2,11 +2,12 @@
 // Works with: context/AuthContext.jsx, App.css
 // No backend changes needed — reads auth state from context
 
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
   const { currentUser, logout } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <nav className="navbar">
@@ -22,8 +23,14 @@ export default function Navbar() {
       <div className="navbar-auth">
         {currentUser ? (
           <>
-            <span className="navbar-username">Hi, {currentUser.name.split(' ')[0]}</span>
-            <button className="btn-nav" onClick={logout}>Log Out</button>
+            <span
+              className="navbar-username"
+              onClick={() => navigate('/profile')}
+              style={{ cursor: 'pointer' }}
+            >
+              Hi, {currentUser.name.split(' ')[0]}
+            </span>
+            <button className="btn-nav" onClick={() => { logout(); navigate('/'); }}>Log Out</button>
           </>
         ) : (
           <>

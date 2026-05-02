@@ -1,24 +1,42 @@
-// recipeService.js - gets recipe data for the app
-// right now it just pulls from the hardcoded array in data/recipes.js
-// pages that use this: BrowsePage, RecipeDetailPage, ShoppingPage
-//
-// to swap in real backend data, just replace the two function bodies below
-// with fetch() calls - nothing else in the app needs to change
+// recipeService.js - fetches recipe data from the Spring Boot backend
+// Backend returns: { recipeId, name, area, category, ingredients, steps }
+// normalize() maps those to the field names the frontend components expect
 
-import { MOCK_RECIPES } from '../data/recipes'; // remove this when the backend is connected
-
-
-// returns all recipes
-// real version: const res = await fetch('/api/recipes'); return res.json();
-export async function getRecipes() {
-  return MOCK_RECIPES;
+function normalize(r) {
+  return {
+    recipeId:        r.recipeId,
+    title:           r.name        || 'Untitled',
+    cuisine:         r.area        || 'Unknown',
+    category:        r.category    || 'Unknown',
+    ingredients:     r.ingredients || '',
+    steps:           r.steps       || '',
+    dietaryTags:     [],
+    prepTimeMinutes: 0,
+    cookTimeMinutes: 0,
+    servings:        0,
+    difficulty:      'Unknown',
+    cardColor:       '#2d6a4f',
+  };
 }
 
+// returns all recipes from the database
+export async function getRecipes() {
+  const res = await fetch('/api/recipes');
+  if (!res.ok) throw new Error('Failed to fetch recipes');
+  return (await res.json()).map(normalize);
+}
 
-// returns a single recipe by id, or null if it doesn't exist
-// real version: const res = await fetch(`/api/recipes/${recipeId}`);
-//               if (!res.ok) return null;
-//               return res.json();
+// returns a single recipe by id, or null if not found
 export async function getRecipeById(recipeId) {
-  return MOCK_RECIPES.find((r) => r.recipeId === recipeId) || null;
+  const res = await fetch(`/api/recipes/${recipeId}`);
+  if (!res.ok) return null;
+  return normalize(await res.json());
+}
+
+// search recipes by name using the backend search endpoint
+export async function searchRecipes(query) {
+  if (!query || !query.trim()) return getRecipes();
+  const res = await fetch(`/api/recipes/search?name=${encodeURIComponent(query.trim())}`);
+  if (!res.ok) throw new Error('Search failed');
+  return (await res.json()).map(normalize);
 }

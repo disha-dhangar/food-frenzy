@@ -22,7 +22,8 @@ public class SpaController {
         "/signup",
         "/saved",
         "/shopping",
-        "/notes/{id}"
+        "/notes/{id}",
+        "/profile"
     })
     public String forward() {
         // Forward to the built index.html in the static folder

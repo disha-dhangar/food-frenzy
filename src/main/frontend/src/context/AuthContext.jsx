@@ -13,15 +13,15 @@ export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(() => authService.getCurrentUser());
 
   // Logs in with email and password. Returns { success, error } so the page can show errors.
-  function login(email, password) {
-    const result = authService.login(email, password);
+  async function login(email, password) {
+    const result = await authService.login(email, password);
     if (result.success) setCurrentUser(result.user);
     return result;
   }
 
   // Creates a new account and auto-logs in. Returns { success, error }.
-  function signup(name, email, password) {
-    const result = authService.signup(name, email, password);
+  async function signup(name, email, password) {
+    const result = await authService.signup(name, email, password);
     if (result.success) setCurrentUser(result.user);
     return result;
   }
