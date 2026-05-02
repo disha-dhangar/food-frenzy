@@ -1,7 +1,7 @@
 // BrowsePage.jsx — landing page, shows all recipes with search and filtering
 // Works with: recipeService.js, components/RecipeCard.jsx, App.css
 // Backend integration: getRecipes() in recipeService.js will call GET /api/recipes
-
+import React from "react";
 import { useState, useEffect } from 'react';
 import RecipeCard from '../components/RecipeCard';
 import { getRecipes } from '../services/recipeService';

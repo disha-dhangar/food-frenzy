@@ -1,7 +1,7 @@
 // LoginPage.jsx — email/password login form
 // Works with: context/AuthContext.jsx, App.css
 // Backend integration: AuthContext calls authService.login(), which will call POST /api/auth/login
-
+import React from "react";
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';

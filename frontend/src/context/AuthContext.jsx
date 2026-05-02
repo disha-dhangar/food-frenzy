@@ -1,7 +1,7 @@
 // AuthContext.jsx — provides login/logout/signup state to the whole app
 // Works with: services/authService.js, components/ProtectedRoute.jsx, components/Navbar.jsx
 // Backend integration: authService.js is the only file that needs to change for real API auth
-
+import React from "react";
 import { createContext, useContext, useState } from 'react';
 import * as authService from '../services/authService';
 

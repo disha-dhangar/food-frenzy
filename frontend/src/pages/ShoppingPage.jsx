@@ -1,7 +1,7 @@
 // ShoppingPage.jsx — shopping list for the logged-in user
 // Works with: userDataService.js, App.css
 // Backend integration: all functions called here (getShoppingItems, etc.) will be updated in userDataService.js
-
+import React from "react";
 import { useState, useEffect } from 'react';
 import { getShoppingItems, addShoppingItem, updateShoppingItem, deleteShoppingItem } from '../services/userDataService';
 import { useAuth } from '../context/AuthContext';

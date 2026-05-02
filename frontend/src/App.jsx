@@ -1,7 +1,7 @@
 // App.jsx — sets up routing and wraps the app in the auth context
 // Works with: context/AuthContext.jsx, components/Navbar.jsx, all page components
 // Backend integration: no changes needed here; update services instead
-
+import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';

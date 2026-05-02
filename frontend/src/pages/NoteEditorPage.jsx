@@ -1,7 +1,7 @@
 // NoteEditorPage.jsx — lets the user write/edit a personal note for a saved recipe
 // Works with: userDataService.js, recipeService.js, App.css
 // Backend integration: getNoteForRecipe and saveRecipeNote in userDataService.js will call the API
-
+import React from "react";
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getNoteForRecipe, saveRecipeNote } from '../services/userDataService';

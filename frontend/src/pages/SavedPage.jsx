@@ -1,7 +1,7 @@
 // SavedPage.jsx — shows the logged-in user's saved recipes
 // Works with: userDataService.js, recipeService.js, components/RecipeCard.jsx, App.css
 // Backend integration: getSavedRecipes and toggleSavedRecipe in userDataService.js will call the API
-
+import React from "react";
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import RecipeCard from '../components/RecipeCard';
