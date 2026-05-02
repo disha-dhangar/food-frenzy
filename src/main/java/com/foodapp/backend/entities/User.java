@@ -1,5 +1,6 @@
 package com.foodapp.backend.entities;
 
+<<<<<<< Updated upstream
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 
@@ -56,5 +57,8 @@ public class User {
     public void setPassword(String password) {
         this.password = password;
     }
+=======
+public class User {
+>>>>>>> Stashed changes
 
 }
