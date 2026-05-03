@@ -1,91 +1,70 @@
-// authService.js - handles login, signup, and session stuff
-// currently uses the fake users from data/mockState.js + localStorage to simulate auth
-// used by: context/AuthContext.jsx (which every page goes through)
+// authService.js - handles login, signup, and session
+// talks to POST /api/users/login and POST /api/users/signup on the backend
+// session is managed in localStorage since the backend has no session endpoints
 //
-// to connect to the real backend, replace each function body with a fetch() call
-// the exact calls are shown in the comments above each function
+// note on how signup saves new users:
+//   we send the user's info to /api/users/signup, which calls UserService.registerUser()
+//   on the backend. that function BCrypt-hashes the password and runs an INSERT into
+//   the users table via JDBC. the user is saved there — not here in the frontend.
+//   we just store the returned user object in localStorage to keep the session alive.
 
-import { MOCK_USERS } from '../data/mockState'; // remove this when the backend is connected
-
-// where we store the logged-in user in localStorage (mock mode only)
+const API_BASE = 'http://localhost:8080';
 const USER_KEY = 'ff_user';
-// users who signed up during this browser session (mock mode only)
-const REGISTERED_KEY = 'ff_registered';
 
-
-// returns the logged-in user object, or null if no one is logged in
-// real version: const res = await fetch('/api/auth/me', { credentials: 'include' });
-//               if (!res.ok) return null;
-//               return res.json();
+// returns the logged-in user object or null
 export function getCurrentUser() {
   const stored = localStorage.getItem(USER_KEY);
   return stored ? JSON.parse(stored) : null;
 }
 
+// tries to log in — returns { success: true, user } or { success: false, error }
+// backend returns the User object on success, or a plain string on failure
+export async function login(email, password) {
+  const res = await fetch(`${API_BASE}/api/users/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
 
-// tries to log in - returns { success: true, user } or { success: false, error }
-// checks mock users first, then anyone who signed up this session
-// real version: const res = await fetch('/api/auth/login', {
-//                 method: 'POST',
-//                 headers: { 'Content-Type': 'application/json' },
-//                 body: JSON.stringify({ email, password }),
-//               });
-//               if (!res.ok) return { success: false, error: 'Invalid email or password.' };
-//               return { success: true, user: await res.json() };
-export function login(email, password) {
-  const registered = getRegisteredUsers();
-  const allUsers = [...MOCK_USERS, ...registered];
+  const data = await res.json();
 
-  const user = allUsers.find((u) => u.email === email && u.password === password);
-
-  if (!user) {
-    return { success: false, error: "Invalid email or password." };
+  // backend returns a string like "Invalid email or password" on failure
+  if (!res.ok || typeof data === 'string') {
+    return { success: false, error: 'Invalid email or password.' };
   }
 
-  // save to localStorage without the password
-  const sessionUser = { userId: user.userId, name: user.name, email: user.email };
+  // store session without the password (backend already strips it before responding)
+  const sessionUser = { userId: data.userId, name: data.name, email: data.email };
   localStorage.setItem(USER_KEY, JSON.stringify(sessionUser));
   return { success: true, user: sessionUser };
 }
 
+// signs up a new account and logs in automatically
+// returns { success: true, user } or { success: false, error }
+//
+// the actual INSERT into the users table happens on the backend in UserService.registerUser()
+// this function just sends the data and stores the returned user in localStorage
+export async function signup(name, email, password) {
+  const res = await fetch(`${API_BASE}/api/users/signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, email, password }),
+  });
 
-// creates a new account and logs them in automatically
-// returns { success: true, user } or { success: false, error } if the email's taken
-// real version: const res = await fetch('/api/auth/signup', {
-//                 method: 'POST',
-//                 headers: { 'Content-Type': 'application/json' },
-//                 body: JSON.stringify({ name, email, password }),
-//               });
-//               if (!res.ok) return { success: false, error: (await res.json()).message };
-//               return { success: true, user: await res.json() };
-export function signup(name, email, password) {
-  const registered = getRegisteredUsers();
-  const allUsers = [...MOCK_USERS, ...registered];
+  const data = await res.json();
 
-  if (allUsers.find((u) => u.email === email)) {
-    return { success: false, error: "An account with that email already exists." };
+  // backend returns a string like "Email already exists" on failure
+  if (!res.ok || typeof data === 'string') {
+    return { success: false, error: data || 'Signup failed.' };
   }
 
-  const newUser = { userId: `user-${Date.now()}`, name, email, password };
-  registered.push(newUser);
-  localStorage.setItem(REGISTERED_KEY, JSON.stringify(registered));
-
-  const sessionUser = { userId: newUser.userId, name: newUser.name, email: newUser.email };
+  const sessionUser = { userId: data.userId, name: data.name, email: data.email };
   localStorage.setItem(USER_KEY, JSON.stringify(sessionUser));
   return { success: true, user: sessionUser };
 }
 
-
-// logs the user out
-// real version: await fetch('/api/auth/logout', { method: 'POST' });
+// logs out — just clears the session from localStorage
+// the backend has no logout endpoint since it doesn't manage sessions server-side
 export function logout() {
   localStorage.removeItem(USER_KEY);
-}
-
-
-// helper - gets users who signed up during this browser session (mock mode only)
-// this whole function can be deleted when the backend is connected
-function getRegisteredUsers() {
-  const stored = localStorage.getItem(REGISTERED_KEY);
-  return stored ? JSON.parse(stored) : [];
 }

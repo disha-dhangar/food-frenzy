@@ -8,7 +8,10 @@ export default defineConfig({
     // Proxy /api calls to the Spring Boot backend so we don't get CORS errors
     // when we swap out mock data for real API calls later
     proxy: {
-      '/api': 'http://localhost:8080'
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      }
     }
   },
   build: {

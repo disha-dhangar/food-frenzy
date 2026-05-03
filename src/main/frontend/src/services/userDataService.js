@@ -1,74 +1,46 @@
-// userDataService.js - handles saved recipes, shopping list, and notes per user
-// currently reads/writes to localStorage and seeds from mock data on first load
-// used by: SavedPage, ShoppingPage, NoteEditorPage, RecipeDetailPage
+// userDataService.js - saved recipes, shopping list, and notes
+// all data lives in the database now — nothing is stored in localStorage anymore
+
+const API_BASE = 'http://localhost:8080';
 //
-// to connect to the real backend, replace each function body with a fetch() call
-// the endpoint for each one is shown in the comment above it
-
-import { MOCK_SAVED_RECIPES, MOCK_SHOPPING_ITEMS, MOCK_NOTES } from '../data/mockState'; // remove when backend is connected
-
-// localStorage keys - only used in mock mode
-function savedKey(userId)    { return `ff_saved_${userId}`; }
-function shoppingKey(userId) { return `ff_shopping_${userId}`; }
-function notesKey(userId)    { return `ff_notes_${userId}`; }
-
-// loads saved recipeIds from localStorage, seeding from mock data the first time a user logs in
-// delete this when connecting to the real backend
-function loadSaved(userId) {
-  const stored = localStorage.getItem(savedKey(userId));
-  if (stored !== null) return JSON.parse(stored);
-  const seeded = MOCK_SAVED_RECIPES.filter((s) => s.userId === userId).map((s) => s.recipeId);
-  localStorage.setItem(savedKey(userId), JSON.stringify(seeded));
-  return seeded;
-}
-
-// same deal for shopping items
-// delete when connecting to the real backend
-function loadShopping(userId) {
-  const stored = localStorage.getItem(shoppingKey(userId));
-  if (stored !== null) return JSON.parse(stored);
-  const seeded = MOCK_SHOPPING_ITEMS.filter((item) => item.userId === userId);
-  localStorage.setItem(shoppingKey(userId), JSON.stringify(seeded));
-  return seeded;
-}
-
-// same deal for notes - stored as { [recipeId]: { body, updatedAt } }
-// delete when connecting to the real backend
-function loadNotes(userId) {
-  const stored = localStorage.getItem(notesKey(userId));
-  if (stored !== null) return JSON.parse(stored);
-  const seeded = {};
-  MOCK_NOTES
-    .filter((n) => n.userId === userId)
-    .forEach((n) => { seeded[n.recipeId] = { body: n.body, updatedAt: n.updatedAt }; });
-  localStorage.setItem(notesKey(userId), JSON.stringify(seeded));
-  return seeded;
-}
+// backend endpoints used:
+//   saved:    GET/POST/DELETE /api/saved_recipes/...
+//   shopping: GET/POST/PUT/DELETE /api/shopping-list/...
+//   notes:    GET/POST/DELETE /api/notes/...
 
 
 // ---- saved recipes ----
 
-// returns array of saved recipeId strings for the user
-// real version: GET /api/users/${userId}/saved
+// returns an array of recipeId integers the user has saved
+// the backend returns full Saved objects with a composite key — we just pull out the recipeId
 export async function getSavedRecipes(userId) {
-  return loadSaved(userId);
+  const res = await fetch(`${API_BASE}/api/saved_recipes/${userId}`);
+  const data = await res.json();
+  // each item looks like: { key: { userId: 1, recipeId: 2 }, user: {...}, savedRecipe: {...} }
+  return data.map(item => item.key.recipeId);
 }
 
-// saves or unsaves a recipe - returns { saved: true } or { saved: false }
-// real version: POST /api/users/${userId}/saved with { recipeId }
-//           or: DELETE /api/users/${userId}/saved/${recipeId}
+// saves or unsaves a recipe — returns { saved: true } or { saved: false }
 export async function toggleSavedRecipe(userId, recipeId) {
-  const saved = loadSaved(userId);
-  const index = saved.indexOf(recipeId);
+  const saved = await getSavedRecipes(userId);
+  const alreadySaved = saved.includes(Number(recipeId));
 
-  if (index === -1) {
-    saved.push(recipeId);
-    localStorage.setItem(savedKey(userId), JSON.stringify(saved));
-    return { saved: true };
-  } else {
-    saved.splice(index, 1);
-    localStorage.setItem(savedKey(userId), JSON.stringify(saved));
+  if (alreadySaved) {
+    // remove it
+    await fetch(`${API_BASE}/api/saved_recipes/${userId}/${recipeId}`, { method: 'DELETE' });
     return { saved: false };
+  } else {
+    // add it — the backend expects a Saved entity with its composite key
+    await fetch(`${API_BASE}/api/saved_recipes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        key: { userId: Number(userId), recipeId: Number(recipeId) },
+        userId: { userId: Number(userId) },
+        savedRecipe: { recipeId: Number(recipeId) },
+      }),
+    });
+    return { saved: true };
   }
 }
 
@@ -76,62 +48,80 @@ export async function toggleSavedRecipe(userId, recipeId) {
 // ---- shopping list ----
 
 // returns all shopping list items for the user
-// real version: GET /api/users/${userId}/shopping
 export async function getShoppingItems(userId) {
-  return loadShopping(userId);
+  const res = await fetch(`${API_BASE}/api/shopping-list/${userId}`);
+  return res.json();
 }
 
-// adds a new item - pass { name, quantity, recipeId } (recipeId can be null if manually added)
-// real version: POST /api/users/${userId}/shopping with { name, quantity, recipeId }
+// adds a new item — pass { name, quantity, recipeId }
+// the backend sets itemId automatically
 export async function addShoppingItem(userId, item) {
-  const items = loadShopping(userId);
-  const newItem = {
-    itemId: `item-${Date.now()}`,
-    userId,
-    name: item.name,
-    quantity: item.quantity || "",
-    checked: false,
-    recipeId: item.recipeId || null,
-  };
-  items.push(newItem);
-  localStorage.setItem(shoppingKey(userId), JSON.stringify(items));
-  return newItem;
+  const res = await fetch(`${API_BASE}/api/shopping-list`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      userId: Number(userId),
+      name: item.name,
+      quantity: item.quantity || '',
+      checked: false,
+      recipeId: item.recipeId ? Number(item.recipeId) : null,
+    }),
+  });
+  return res.json();
 }
 
-// updates fields on an existing item - pass just the fields you want to change e.g. { checked: true }
-// real version: PATCH /api/users/${userId}/shopping/${itemId} with the changes
+// updates an existing item — pass just the fields you want to change e.g. { checked: true }
+// the backend PUT endpoint needs the full item, so we fetch it first then merge the changes
 export async function updateShoppingItem(userId, itemId, changes) {
-  const items = loadShopping(userId);
-  const idx = items.findIndex((i) => i.itemId === itemId);
-  if (idx === -1) return null;
-  items[idx] = { ...items[idx], ...changes };
-  localStorage.setItem(shoppingKey(userId), JSON.stringify(items));
-  return items[idx];
+  const items = await getShoppingItems(userId);
+  const existing = items.find(i => i.itemId === Number(itemId));
+  if (!existing) return null;
+
+  const res = await fetch(`${API_BASE}/api/shopping-list/${itemId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...existing, ...changes }),
+  });
+  return res.json();
 }
 
 // deletes an item by id
-// real version: DELETE /api/users/${userId}/shopping/${itemId}
 export async function deleteShoppingItem(userId, itemId) {
-  const items = loadShopping(userId).filter((i) => i.itemId !== itemId);
-  localStorage.setItem(shoppingKey(userId), JSON.stringify(items));
+  await fetch(`${API_BASE}/api/shopping-list/${itemId}`, { method: 'DELETE' });
 }
 
 
 // ---- notes ----
 
-// returns the note for a recipe, or null if there isn't one
-// real version: GET /api/users/${userId}/notes/${recipeId}
+// returns the note for a recipe, or null if the user hasn't written one
+// backend returns a list so we take the first item if it exists
 export async function getNoteForRecipe(userId, recipeId) {
-  const notes = loadNotes(userId);
-  return notes[recipeId] || null;
+  const res = await fetch(`${API_BASE}/api/notes/user/${userId}/recipe/${recipeId}`);
+  const notes = await res.json();
+  if (!notes || notes.length === 0) return null;
+  // map noteText → body to match what the frontend pages expect
+  return { body: notes[0].noteText, noteId: notes[0].noteId };
 }
 
-// saves (or updates) a note for a recipe - returns { body, updatedAt }
-// real version: PUT /api/users/${userId}/notes/${recipeId} with { body }
+// saves a note — there's no PUT/update endpoint on the backend, so we delete any
+// existing note for this recipe first, then create a new one
 export async function saveRecipeNote(userId, recipeId, body) {
-  const notes = loadNotes(userId);
-  const note = { body, updatedAt: new Date().toISOString() };
-  notes[recipeId] = note;
-  localStorage.setItem(notesKey(userId), JSON.stringify(notes));
-  return note;
+  const res = await fetch(`${API_BASE}/api/notes/user/${userId}/recipe/${recipeId}`);
+  const existing = await res.json();
+  for (const note of existing) {
+    await fetch(`${API_BASE}/api/notes/${note.noteId}`, { method: 'DELETE' });
+  }
+
+  const postRes = await fetch(`${API_BASE}/api/notes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      userId: Number(userId),
+      recipeId: Number(recipeId),
+      noteText: body,
+    }),
+  });
+  const saved = await postRes.json();
+  // map noteText → body to match what the frontend pages expect
+  return { body: saved.noteText, noteId: saved.noteId };
 }
