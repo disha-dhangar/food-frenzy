@@ -13,10 +13,23 @@ export default function BrowsePage() {
   const [activeCategory, setActiveCategory] = useState(null);
   const [activeCuisine, setActiveCuisine]   = useState(null);
 
+  const PAGE_SIZE = 50;
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [recommended, setRecommended] = useState([]);
+
   // Load all recipes when the page first mounts
   useEffect(() => {
-    getRecipes().then((data) => setRecipes(data));
+    getRecipes().then((data) => {
+      setRecipes(data);
+      const shuffled = [...data].sort(() => Math.random() - 0.5);
+      setRecommended(shuffled.slice(0, 3));
+    });
   }, []);
+
+  // Reset to first page whenever search or filters change
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [search, activeCategory, activeCuisine]);
 
   // Build filter pill options from the actual data so they always match what's in the DB
   const categories = [...new Set(recipes.map((r) => r.category))].sort();
@@ -43,6 +56,18 @@ export default function BrowsePage() {
         <h1>Browse Recipes</h1>
         <p>Find something delicious to make tonight.</p>
       </div>
+
+      {/* Recommended section — only shown when not searching or filtering */}
+      {recommended.length > 0 && !search && !activeCategory && !activeCuisine && (
+        <div className="recommended-section">
+          <h2 className="section-title">Recommended For You</h2>
+          <div className="recipe-grid">
+            {recommended.map((recipe) => (
+              <RecipeCard key={recipe.recipeId} recipe={recipe} />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Search bar */}
       <div className="search-bar">
@@ -83,18 +108,33 @@ export default function BrowsePage() {
         </div>
       </div>
 
-      <p className="results-count">Showing {filtered.length} of {recipes.length} recipes</p>
+      <p className="results-count">
+        Showing {Math.min(visibleCount, filtered.length)} of {filtered.length} recipes
+      </p>
 
       {filtered.length === 0 ? (
         <div className="empty-state">
           <p>No recipes match your search or filters.</p>
         </div>
       ) : (
-        <div className="recipe-grid">
-          {filtered.map((recipe) => (
-            <RecipeCard key={recipe.recipeId} recipe={recipe} />
-          ))}
-        </div>
+        <>
+          <div className="recipe-grid">
+            {filtered.slice(0, visibleCount).map((recipe) => (
+              <RecipeCard key={recipe.recipeId} recipe={recipe} />
+            ))}
+          </div>
+
+          {visibleCount < filtered.length && (
+            <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+              <button
+                className="btn-secondary"
+                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+              >
+                Show More ({filtered.length - visibleCount} remaining)
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

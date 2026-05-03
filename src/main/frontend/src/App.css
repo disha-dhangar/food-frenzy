@@ -144,6 +144,18 @@ input:focus, textarea:focus {
   font-size: 0.95rem;
 }
 
+/* ── Recommended section ─────────────────────────────────── */
+.recommended-section {
+  margin-bottom: 2rem;
+}
+
+.section-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+
 /* ── Recipe grid ─────────────────────────────────────────── */
 .recipe-grid {
   display: grid;
