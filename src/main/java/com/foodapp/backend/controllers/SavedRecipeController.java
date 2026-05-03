@@ -1,35 +1,57 @@
 package com.foodapp.backend.controllers;
 
-import com.foodapp.backend.entities.Saved;
-import com.foodapp.backend.repositories.SavedRecipeRepository;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/saved_recipes")
 @CrossOrigin(origins = "*")
 public class SavedRecipeController {
 
-    private final SavedRecipeRepository savedRecipeRepository;
+    private final JdbcTemplate jdbcTemplate;
 
-    public SavedRecipeController(SavedRecipeRepository savedRecipeRepository) {
-        this.savedRecipeRepository = savedRecipeRepository;
+    public SavedRecipeController(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
+    // Returns all saved recipe IDs for a user as a list of { userId, recipeId } objects
     @GetMapping("/{userId}")
-    public List<Saved> getSavedRecipes(@PathVariable Integer userId) {
-        return savedRecipeRepository.findBySavedKeyUserId(userId);
+    public List<Map<String, Object>> getSavedRecipes(@PathVariable Integer userId) {
+        return jdbcTemplate.queryForList(
+            "SELECT user_id AS userId, recipe_id AS recipeId FROM saved_recipes WHERE user_id = ?",
+            userId
+        );
     }
 
+    // Saves a recipe for a user — expects { "userId": 1, "recipeId": 2 }
     @PostMapping
-    public Saved saveRecipe(@RequestBody Saved savedRecipe) {
-        return savedRecipeRepository.save(savedRecipe);
+    public ResponseEntity<Object> saveRecipe(@RequestBody Map<String, Integer> body) {
+        Integer userId = body.get("userId");
+        Integer recipeId = body.get("recipeId");
+
+        if (userId == null || recipeId == null) {
+            return ResponseEntity.badRequest().body("userId and recipeId are required");
+        }
+
+        jdbcTemplate.update(
+            "INSERT INTO saved_recipes (user_id, recipe_id) VALUES (?, ?)",
+            userId, recipeId
+        );
+
+        return ResponseEntity.ok(Map.of("userId", userId, "recipeId", recipeId));
     }
 
     @DeleteMapping("/{userId}/{recipeId}")
-    public void deleteSavedRecipe(@PathVariable Integer userId,
-            @PathVariable Integer recipeId) {
-        savedRecipeRepository.deleteBySavedKeyUserIdAndSavedKeyRecipeId(userId, recipeId);
+    public ResponseEntity<Void> deleteSavedRecipe(@PathVariable Integer userId,
+                                                   @PathVariable Integer recipeId) {
+        jdbcTemplate.update(
+            "DELETE FROM saved_recipes WHERE user_id = ? AND recipe_id = ?",
+            userId, recipeId
+        );
+        return ResponseEntity.ok().build();
     }
 }

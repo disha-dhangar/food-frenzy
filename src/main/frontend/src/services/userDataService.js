@@ -16,8 +16,8 @@ const API_BASE = 'http://localhost:8080';
 export async function getSavedRecipes(userId) {
   const res = await fetch(`${API_BASE}/api/saved_recipes/${userId}`);
   const data = await res.json();
-  // each item looks like: { key: { userId: 1, recipeId: 2 }, user: {...}, savedRecipe: {...} }
-  return data.map(item => item.key.recipeId);
+  // each item looks like: { userId: 1, recipeId: 2 }
+  return data.map(item => item.recipeId);
 }
 
 // saves or unsaves a recipe — returns { saved: true } or { saved: false }
@@ -35,9 +35,8 @@ export async function toggleSavedRecipe(userId, recipeId) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        key: { userId: Number(userId), recipeId: Number(recipeId) },
-        userId: { userId: Number(userId) },
-        savedRecipe: { recipeId: Number(recipeId) },
+        userId: Number(userId),
+        recipeId: Number(recipeId),
       }),
     });
     return { saved: true };
@@ -86,7 +85,7 @@ export async function updateShoppingItem(userId, itemId, changes) {
 }
 
 // deletes an item by id
-export async function deleteShoppingItem(userId, itemId) {
+export async function deleteShoppingItem(itemId) {
   await fetch(`${API_BASE}/api/shopping-list/${itemId}`, { method: 'DELETE' });
 }
 

@@ -122,7 +122,7 @@ export default function ShoppingPage() {
   // Delete all underlying items in a group
   async function handleDeleteGroup(group) {
     for (const itemId of group.itemIds) {
-      await deleteShoppingItem(currentUser.userId, itemId);
+      await deleteShoppingItem(itemId);
     }
     setItems((prev) => prev.filter((i) => !group.itemIds.includes(i.itemId)));
   }

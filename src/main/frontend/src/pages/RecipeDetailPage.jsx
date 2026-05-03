@@ -13,8 +13,9 @@ export default function RecipeDetailPage() {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
 
-  const [recipe, setRecipe]   = useState(null);
-  const [saved, setSaved]     = useState(false);
+  const [recipe, setRecipe]     = useState(null);
+  const [saved, setSaved]       = useState(false);
+  const [savedMsg, setSavedMsg] = useState('');
   const [addedMsg, setAddedMsg] = useState('');
 
   // Load recipe data and check if user has it saved
@@ -34,6 +35,8 @@ export default function RecipeDetailPage() {
     if (!currentUser) { navigate('/login'); return; }
     const result = await toggleSavedRecipe(currentUser.userId, recipeId);
     setSaved(result.saved);
+    setSavedMsg(result.saved ? 'Recipe saved!' : 'Recipe removed.');
+    setTimeout(() => setSavedMsg(''), 3000);
   }
 
   // Add every ingredient in this recipe to the user's shopping list
@@ -113,6 +116,7 @@ export default function RecipeDetailPage() {
             <button className="btn-secondary">📝 My Notes</button>
           </Link>
 
+          {savedMsg && <span style={{ color: 'var(--green)', fontSize: '0.88rem', alignSelf: 'center' }}>{savedMsg}</span>}
           {addedMsg && <span style={{ color: 'var(--green)', fontSize: '0.88rem', alignSelf: 'center' }}>{addedMsg}</span>}
         </div>
       )}
