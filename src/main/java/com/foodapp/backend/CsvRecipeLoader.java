@@ -1,7 +1,9 @@
 package com.foodapp.backend;
 
-import com.foodapp.backend.entities.Recipe;
-import com.foodapp.backend.repositories.RecipeRepository;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -9,9 +11,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
+import com.foodapp.backend.entities.Recipe;
+import com.foodapp.backend.repositories.RecipeRepository;
 
 @Component
 public class CsvRecipeLoader implements CommandLineRunner {
@@ -24,14 +25,20 @@ public class CsvRecipeLoader implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
+        if (recipeRepository.count() > 0) {
+            System.out.println("Recipes already loaded. Skipping CSV import.");
+            return;
+        }
+
         ClassPathResource resource = new ClassPathResource("Multi_Cuisine_Recipe_Dataset.csv");
 
         try (
-                Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-                CSVParser csvParser = CSVFormat.DEFAULT
-                        .withFirstRecordAsHeader()
-                        .withTrim()
-                        .parse(reader)) {
+            Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+            CSVParser csvParser = CSVFormat.DEFAULT
+                    .withFirstRecordAsHeader()
+                    .withTrim()
+                    .parse(reader)
+        ) {
             for (CSVRecord record : csvParser) {
                 Recipe recipe = new Recipe();
                 recipe.setName(record.get("name"));
@@ -40,12 +47,32 @@ public class CsvRecipeLoader implements CommandLineRunner {
                 recipe.setIngredients(record.get("ingredients"));
                 recipe.setSteps(record.get("steps"));
 
-                if (!recipeRepository.existsByName(recipe.getName())) {
-                    recipeRepository.save(recipe);
-                }
+                recipeRepository.save(recipe);
             }
         }
 
-    }
+        ClassPathResource resource2 = new ClassPathResource("recipes.csv");
 
+        try (
+                Reader reader = new InputStreamReader(resource2.getInputStream(), StandardCharsets.UTF_8);
+                CSVParser csvParser = CSVFormat.DEFAULT
+                        .withFirstRecordAsHeader()
+                        .withTrim()
+                        .parse(reader)
+        ) {
+            for (CSVRecord record : csvParser) {
+                Recipe recipe = new Recipe();
+
+                recipe.setName(record.get("Name"));
+                recipe.setArea("Unknown"); // recipes.csv does not have an area column
+                recipe.setCategory(record.get("RecipeCategory"));
+                recipe.setIngredients(record.get("RecipeIngredientParts"));
+                recipe.setSteps(record.get("RecipeInstructions"));
+
+                recipeRepository.save(recipe);
+            }
+        }
+
+        System.out.println("CSV recipes loaded successfully.");
+    }
 }

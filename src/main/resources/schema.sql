@@ -2,7 +2,7 @@
 
 CREATE TABLE if not exists recipes (
     recipe_id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(255) NOT NULL UNIQUE,
+    name VARCHAR(255) NOT NULL,
     area VARCHAR(100),
     category VARCHAR(100),
     ingredients TEXT,
