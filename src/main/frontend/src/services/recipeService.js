@@ -35,12 +35,9 @@ function adaptRecipe(r) {
     category: r.category || 'Uncategorized',
     ingredients,
     instructions,
-    dietaryTags: [],       // not in the dataset
-    prepTimeMinutes: null, // not in the dataset
-    cookTimeMinutes: null, // not in the dataset
-    servings: null,        // not in the dataset
-    difficulty: null,      // not in the dataset
-    cardColor: '#c07430',  // default color, dataset has no images
+    dietaryTags: [],      // not in the dataset
+    difficulty: null,     // not in the dataset
+    cardColor: '#c07430', // default color, dataset has no images
   };
 }
 

@@ -23,7 +23,7 @@ export default function RecipeDetailPage() {
 
     if (currentUser) {
       getSavedRecipes(currentUser.userId).then((savedIds) => {
-        setSaved(savedIds.includes(recipeId));
+        setSaved(savedIds.includes(Number(recipeId)));
       });
     }
   }, [recipeId, currentUser]);
@@ -70,25 +70,6 @@ export default function RecipeDetailPage() {
         ))}
       </div>
 
-      {/* Quick stats row */}
-      <div className="detail-stats">
-        <div className="stat">
-          <span className="stat-value">{recipe.prepTimeMinutes} min</span>
-          <span className="stat-label">Prep</span>
-        </div>
-        <div className="stat">
-          <span className="stat-value">{recipe.cookTimeMinutes} min</span>
-          <span className="stat-label">Cook</span>
-        </div>
-        <div className="stat">
-          <span className="stat-value">{recipe.prepTimeMinutes + recipe.cookTimeMinutes} min</span>
-          <span className="stat-label">Total</span>
-        </div>
-        <div className="stat">
-          <span className="stat-value">{recipe.servings}</span>
-          <span className="stat-label">Servings</span>
-        </div>
-      </div>
 
       {/* Ingredients + instructions in a two-column layout */}
       <div className="detail-layout">

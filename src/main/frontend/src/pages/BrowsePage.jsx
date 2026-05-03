@@ -6,35 +6,24 @@ import { useState, useEffect } from 'react';
 import RecipeCard from '../components/RecipeCard';
 import { getRecipes } from '../services/recipeService';
 
-const CATEGORIES = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert'];
-const CUISINES   = ['Italian', 'Mexican', 'Japanese', 'Indian', 'American', 'Mediterranean'];
-const DIETS      = ['vegetarian', 'vegan', 'gluten-free', 'dairy-free'];
-
 export default function BrowsePage() {
   const [recipes, setRecipes] = useState([]);
   const [search, setSearch]   = useState('');
 
-  // Single-select filters
   const [activeCategory, setActiveCategory] = useState(null);
   const [activeCuisine, setActiveCuisine]   = useState(null);
-  // Multi-select for dietary tags
-  const [activeDiets, setActiveDiets]       = useState([]);
 
   // Load all recipes when the page first mounts
   useEffect(() => {
     getRecipes().then((data) => setRecipes(data));
   }, []);
 
-  // Toggle a dietary tag on/off (multi-select)
-  function toggleDiet(tag) {
-    setActiveDiets((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    );
-  }
+  // Build filter pill options from the actual data so they always match what's in the DB
+  const categories = [...new Set(recipes.map((r) => r.category))].sort();
+  const cuisines   = [...new Set(recipes.map((r) => r.cuisine))].sort();
 
   // Derive filtered list from all recipes on every render — no extra state needed
   const filtered = recipes.filter((r) => {
-    // Search matches title, cuisine, or category
     const q = search.toLowerCase();
     const matchesSearch =
       !q ||
@@ -44,10 +33,8 @@ export default function BrowsePage() {
 
     const matchesCategory = !activeCategory || r.category === activeCategory;
     const matchesCuisine  = !activeCuisine  || r.cuisine  === activeCuisine;
-    // Every active dietary tag must be present in the recipe's tags
-    const matchesDiet = activeDiets.every((tag) => r.dietaryTags.includes(tag));
 
-    return matchesSearch && matchesCategory && matchesCuisine && matchesDiet;
+    return matchesSearch && matchesCategory && matchesCuisine;
   });
 
   return (
@@ -71,7 +58,7 @@ export default function BrowsePage() {
       <div className="filter-bar">
         <div className="filter-group">
           <span className="filter-label">Category</span>
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <button
               key={cat}
               className={`filter-pill ${activeCategory === cat ? 'active' : ''}`}
@@ -84,26 +71,13 @@ export default function BrowsePage() {
 
         <div className="filter-group">
           <span className="filter-label">Cuisine</span>
-          {CUISINES.map((cuis) => (
+          {cuisines.map((cuis) => (
             <button
               key={cuis}
               className={`filter-pill ${activeCuisine === cuis ? 'active' : ''}`}
               onClick={() => setActiveCuisine(activeCuisine === cuis ? null : cuis)}
             >
               {cuis}
-            </button>
-          ))}
-        </div>
-
-        <div className="filter-group">
-          <span className="filter-label">Diet</span>
-          {DIETS.map((tag) => (
-            <button
-              key={tag}
-              className={`filter-pill ${activeDiets.includes(tag) ? 'active' : ''}`}
-              onClick={() => toggleDiet(tag)}
-            >
-              {tag}
             </button>
           ))}
         </div>

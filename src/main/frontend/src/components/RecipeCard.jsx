@@ -8,8 +8,6 @@ import { Link } from 'react-router-dom';
 //   recipe   — a recipe object from recipeService
 //   onUnsave — optional callback; if provided, an "Unsave" button is shown
 export default function RecipeCard({ recipe, onUnsave }) {
-  const totalTime = recipe.prepTimeMinutes + recipe.cookTimeMinutes;
-
   return (
     <div className="recipe-card">
       {/* Colored div as a placeholder since we don't have real images yet */}
@@ -24,7 +22,7 @@ export default function RecipeCard({ recipe, onUnsave }) {
         <h3 className="card-title">{recipe.title}</h3>
 
         <p className="card-meta">
-          {recipe.cuisine} · {recipe.category} · {totalTime} min
+          {recipe.cuisine} · {recipe.category}
         </p>
 
         {/* Dietary tags only if the recipe has any */}
