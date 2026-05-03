@@ -1,6 +1,5 @@
 package com.foodapp.backend.entities;
 
-<<<<<<< Updated upstream
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 
@@ -9,6 +8,7 @@ import jakarta.validation.constraints.*;
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    //@ManyToOne
     @Column(name = "user_id")
     private Integer userId;
 
@@ -57,8 +57,5 @@ public class User {
     public void setPassword(String password) {
         this.password = password;
     }
-=======
-public class User {
->>>>>>> Stashed changes
 
 }

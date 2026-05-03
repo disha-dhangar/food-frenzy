@@ -1,13 +1,13 @@
 package com.foodapp.backend.controllers;
 
-import com.foodapp.backend.entities.SavedRecipe;
+import com.foodapp.backend.entities.Saved;
 import com.foodapp.backend.repositories.SavedRecipeRepository;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/saved-recipes")
+@RequestMapping("/api/saved_recipes")
 @CrossOrigin(origins = "*")
 public class SavedRecipeController {
 
@@ -18,18 +18,18 @@ public class SavedRecipeController {
     }
 
     @GetMapping("/{userId}")
-    public List<SavedRecipe> getSavedRecipes(@PathVariable Integer userId) {
-        return savedRecipeRepository.findByUserId(userId);
+    public List<Saved> getSavedRecipes(@PathVariable Integer userId) {
+        return savedRecipeRepository.findBySavedKeyUserId(userId);
     }
 
     @PostMapping
-    public SavedRecipe saveRecipe(@RequestBody SavedRecipe savedRecipe) {
+    public Saved saveRecipe(@RequestBody Saved savedRecipe) {
         return savedRecipeRepository.save(savedRecipe);
     }
 
     @DeleteMapping("/{userId}/{recipeId}")
     public void deleteSavedRecipe(@PathVariable Integer userId,
             @PathVariable Integer recipeId) {
-        savedRecipeRepository.deleteByUserIdAndRecipeId(userId, recipeId);
+        savedRecipeRepository.deleteBySavedKeyUserIdAndSavedKeyRecipeId(userId, recipeId);
     }
 }

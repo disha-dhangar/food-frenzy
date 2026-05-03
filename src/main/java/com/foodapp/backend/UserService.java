@@ -1,4 +1,4 @@
-package com.foodapp.backend.services;
+package com.foodapp.backend;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;

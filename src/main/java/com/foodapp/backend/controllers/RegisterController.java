@@ -1,10 +1,9 @@
 package com.foodapp.backend.controllers;
 
+import com.foodapp.backend.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import com.foodapp.backend.services.UserService;
 
 @RestController
 @RequestMapping("/register")

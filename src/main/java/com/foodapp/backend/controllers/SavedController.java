@@ -1,14 +1,14 @@
-package com.foodapp.backend.controllers;
+// package com.foodapp.backend.controllers;
 
-import com.foodapp.backend.entities.Saved;
-import com.foodapp.backend.repositories.RecipeRepository;
-import org.springframework.web.bind.annotation.*;
+// import com.foodapp.backend.entities.Saved;
+// import com.foodapp.backend.repositories.RecipeRepository;
+// import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+// import java.util.List;
 
-@RestController
-@RequestMapping("/api/saved")
-@CrossOrigin(origins = "*")
-public class SavedController {
+// @RestController
+// @RequestMapping("/api/saved")
+// @CrossOrigin(origins = "*")
+// public class SavedController {
     
-}
+// }

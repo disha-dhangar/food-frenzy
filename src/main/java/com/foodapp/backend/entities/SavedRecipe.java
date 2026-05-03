@@ -1,33 +1,33 @@
-package com.foodapp.backend.entities;
+// package com.foodapp.backend.entities;
 
-import jakarta.persistence.*;
+// import jakarta.persistence.*;
 
-@Entity
-@Table(name = "saved_recipes")
-@IdClass(SavedRecipeId.class)
-public class SavedRecipe {
+// @Entity
+// @Table(name = "saved_recipes")
+// @IdClass(SavedKey.class)
+// public class SavedRecipe {
 
-    @Id
-    @Column(name = "user_id")
-    private Integer userId;
+//     @Id
+//     @Column(name = "user_id")
+//     private Integer user_id;
 
-    @Id
-    @Column(name = "recipe_id")
-    private Integer recipeId;
+//     @Id
+//     @Column(name = "recipe_id")
+//     private Integer recipe_id;
 
-    public Integer getUserId() {
-        return userId;
-    }
+//     public Integer getUserId() {
+//         return user_id;
+//     }
 
-    public Integer getRecipeId() {
-        return recipeId;
-    }
+//     public Integer getRecipeId() {
+//         return recipe_id;
+//     }
 
-    public void setUserId(Integer userId) {
-        this.userId = userId;
-    }
+//     public void setUserId(Integer user_id) {
+//         this.user_id = user_id;
+//     }
 
-    public void setRecipeId(Integer recipeId) {
-        this.recipeId = recipeId;
-    }
-}
+//     public void setRecipeId(Integer recipe_id) {
+//         this.recipe_id = recipe_id;
+//     }
+// }
