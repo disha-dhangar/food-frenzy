@@ -5,6 +5,10 @@ import com.foodapp.backend.repositories.NoteRepository;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PathVariable;
+
 
 @RestController
 @RequestMapping("/api/notes")
@@ -34,5 +38,14 @@ public class NoteController {
     @DeleteMapping("/{noteId}")
     public void deleteNote(@PathVariable Integer noteId) {
         noteRepository.deleteById(noteId);
+    }
+
+
+    @PutMapping("/{noteId}")
+    public Note putNote(@PathVariable Integer id, @RequestBody Note note) {
+     
+        note.setNoteId(id);
+        Note editNote = noteRepository.save(note);
+        return editNote;
     }
 }
