@@ -46,15 +46,6 @@ CREATE TABLE if not exists shopping_list (
     FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
 );
 
-CREATE TABLE if not exists recipe_extra (
-    recipe_id INT PRIMARY KEY,
-    prep_time INT,
-    cook_time INT,
-    total_time INT,
-    servings INT,
-    FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
-);
-
 CREATE INDEX idx_recipes_category ON recipes(category);
 CREATE INDEX idx_saved_recipes_user_id ON saved_recipes(user_id);
 
