@@ -33,7 +33,7 @@ public class SavedService {
     }// save
 
     public List<Recipe> getSavedRecipes(int userId) {
-        String sql = "SELECT * FROM recipes JOIN saved_recipes ON saved_recipes.recipe_id = recipes.recipe_id WHERE saved_recipe.userId =?";
+        String sql = "SELECT * FROM recipes JOIN saved_recipes ON saved_recipes.recipe_id = recipes.recipe_id WHERE saved_recipes.userId =?";
 
         // Select from recipies, saved recipies where savedrecipies.recipieID =
         // recipie.recipie ID && saved.userID = (input)
