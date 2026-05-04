@@ -31,3 +31,9 @@ target
 # frontend
 frontend/node_modules
 frontend/dist
+src/main/frontend/node_modules
+
+# built frontend output — each developer runs npm run build locally
+# committing these causes merge conflicts every time anyone rebuilds
+src/main/resources/static/assets/
+src/main/resources/static/index.html
