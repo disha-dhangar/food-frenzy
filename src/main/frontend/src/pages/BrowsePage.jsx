@@ -4,48 +4,48 @@
 
 import { useState, useEffect } from 'react';
 import RecipeCard from '../components/RecipeCard';
-import { getRecipes } from '../services/recipeService';
+import { getRecipes, getCategoryCounts } from '../services/recipeService';
 
 export default function BrowsePage() {
   const [recipes, setRecipes] = useState([]);
-  const [search, setSearch]   = useState('');
+  const [categoryCounts, setCategoryCounts] = useState([]);
+  const [search, setSearch] = useState('');
 
   const [activeCategory, setActiveCategory] = useState(null);
-  const [activeCuisine, setActiveCuisine]   = useState(null);
+  const [activeCuisine, setActiveCuisine] = useState(null);
 
   const PAGE_SIZE = 50;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [recommended, setRecommended] = useState([]);
 
-  // Load all recipes when the page first mounts
   useEffect(() => {
     getRecipes().then((data) => {
       setRecipes(data);
+
       const shuffled = [...data].sort(() => Math.random() - 0.5);
       setRecommended(shuffled.slice(0, 3));
     });
+
+    getCategoryCounts().then(setCategoryCounts);
   }, []);
 
-  // Reset to first page whenever search or filters change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
   }, [search, activeCategory, activeCuisine]);
 
-  // Build filter pill options from the actual data so they always match what's in the DB
-  const categories = [...new Set(recipes.map((r) => r.category))].sort();
-  const cuisines   = [...new Set(recipes.map((r) => r.cuisine))].sort();
+  const cuisines = [...new Set(recipes.map((r) => r.area))].sort();
 
-  // Derive filtered list from all recipes on every render — no extra state needed
   const filtered = recipes.filter((r) => {
     const q = search.toLowerCase();
+
     const matchesSearch =
       !q ||
-      r.title.toLowerCase().includes(q) ||
-      r.cuisine.toLowerCase().includes(q) ||
-      r.category.toLowerCase().includes(q);
+      r.name?.toLowerCase().includes(q) ||
+      r.area?.toLowerCase().includes(q) ||
+      r.category?.toLowerCase().includes(q);
 
     const matchesCategory = !activeCategory || r.category === activeCategory;
-    const matchesCuisine  = !activeCuisine  || r.cuisine  === activeCuisine;
+    const matchesCuisine = !activeCuisine || r.area === activeCuisine;
 
     return matchesSearch && matchesCategory && matchesCuisine;
   });
@@ -57,7 +57,6 @@ export default function BrowsePage() {
         <p>Find something delicious to make tonight.</p>
       </div>
 
-      {/* Recommended section — only shown when not searching or filtering */}
       {recommended.length > 0 && !search && !activeCategory && !activeCuisine && (
         <div className="recommended-section">
           <h2 className="section-title">Recommended For You</h2>
@@ -69,7 +68,6 @@ export default function BrowsePage() {
         </div>
       )}
 
-      {/* Search bar */}
       <div className="search-bar">
         <input
           type="text"
@@ -79,30 +77,35 @@ export default function BrowsePage() {
         />
       </div>
 
-      {/* Filter pills — inline in this page instead of a separate component */}
       <div className="filter-bar">
         <div className="filter-group">
           <span className="filter-label">Category</span>
-          {categories.map((cat) => (
+
+          {categoryCounts.map((cat) => (
             <button
-              key={cat}
-              className={`filter-pill ${activeCategory === cat ? 'active' : ''}`}
-              onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
+              key={cat.category}
+              className={`filter-pill ${activeCategory === cat.category ? 'active' : ''}`}
+              onClick={() =>
+                setActiveCategory(activeCategory === cat.category ? null : cat.category)
+              }
             >
-              {cat}
+              {cat.category} ({cat.count})
             </button>
           ))}
         </div>
 
         <div className="filter-group">
           <span className="filter-label">Cuisine</span>
-          {cuisines.map((cuis) => (
+
+          {cuisines.map((cuisine) => (
             <button
-              key={cuis}
-              className={`filter-pill ${activeCuisine === cuis ? 'active' : ''}`}
-              onClick={() => setActiveCuisine(activeCuisine === cuis ? null : cuis)}
+              key={cuisine}
+              className={`filter-pill ${activeCuisine === cuisine ? 'active' : ''}`}
+              onClick={() =>
+                setActiveCuisine(activeCuisine === cuisine ? null : cuisine)
+              }
             >
-              {cuis}
+              {cuisine}
             </button>
           ))}
         </div>

@@ -33,11 +33,12 @@ public class CsvRecipeLoader implements CommandLineRunner {
         ClassPathResource resource = new ClassPathResource("Multi_Cuisine_Recipe_Dataset.csv");
 
         try (
-                Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-                CSVParser csvParser = CSVFormat.DEFAULT
-                        .withFirstRecordAsHeader()
-                        .withTrim()
-                        .parse(reader)) {
+            Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+            CSVParser csvParser = CSVFormat.DEFAULT
+                    .withFirstRecordAsHeader()
+                    .withTrim()
+                    .parse(reader)
+        ) {
             for (CSVRecord record : csvParser) {
                 Recipe recipe = new Recipe();
                 recipe.setName(record.get("name"));
@@ -46,9 +47,29 @@ public class CsvRecipeLoader implements CommandLineRunner {
                 recipe.setIngredients(record.get("ingredients"));
                 recipe.setSteps(record.get("steps"));
 
-                if (!recipeRepository.existsByName(recipe.getName())) {
-                    recipeRepository.save(recipe);
-                }
+                recipeRepository.save(recipe);
+            }
+        }
+
+        ClassPathResource resource2 = new ClassPathResource("recipes.csv");
+
+        try (
+                Reader reader = new InputStreamReader(resource2.getInputStream(), StandardCharsets.UTF_8);
+                CSVParser csvParser = CSVFormat.DEFAULT
+                        .withFirstRecordAsHeader()
+                        .withTrim()
+                        .parse(reader)
+        ) {
+            for (CSVRecord record : csvParser) {
+                Recipe recipe = new Recipe();
+
+                recipe.setName(record.get("Name"));
+                recipe.setArea("Unknown"); // recipes.csv does not have an area column
+                recipe.setCategory(record.get("RecipeCategory"));
+                recipe.setIngredients(record.get("RecipeIngredientParts"));
+                recipe.setSteps(record.get("RecipeInstructions"));
+
+                recipeRepository.save(recipe);
             }
         }
 

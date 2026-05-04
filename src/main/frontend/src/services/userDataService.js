@@ -102,6 +102,11 @@ export async function getNoteForRecipe(userId, recipeId) {
   return { body: notes[0].noteText, noteId: notes[0].noteId };
 }
 
+  export async function getSavedRecipeCount(userId){
+    const res = await fetch(`${API_BASE}/api/saved_recipes/count/${userId}/count`);
+    return res.json();
+  }
+  
 // saves a note — there's no PUT/update endpoint on the backend, so we delete any
 // existing note for this recipe first, then create a new one
 export async function saveRecipeNote(userId, recipeId, body) {

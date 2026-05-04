@@ -1,4 +1,4 @@
-package com.foodapp.backend;
+package com.foodapp.backend.services;
 
 import java.sql.PreparedStatement;
 

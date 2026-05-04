@@ -1,13 +1,11 @@
+/*
 package com.foodapp.backend.services;
 
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Service;
 
-import com.foodapp.backend.entities.Recipe;
-import com.foodapp.backend.entities.Saved;
 import com.foodapp.backend.entities.Note;
 
 public class NoteService {
@@ -18,7 +16,7 @@ public class NoteService {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public String createNote(int userId, int recipeId, String note_text) {
+    public String createNote(int userId, int recipeId, String note_text) {  
 
         int row = jdbcTemplate.update(
                 "INSERT INTO notes (userId, recipeId, note_text) VALUES (?, ?, ?)",
@@ -28,26 +26,22 @@ public class NoteService {
         return ("saved");
     }// save
 
- public List<Note> getNotes(int userId, int recipeId) {
+    public List<Note> getNotes(int userId, int recipeId) {
 
-       
-        String sql=  "SELECT * FROM notes WHERE notes.userId = ? AND notes.recipeId = ?";
-            
-       
-return jdbcTemplate.query(
+        String sql = "SELECT * FROM notes WHERE notes.userId = ? AND notes.recipeId = ?";
 
- sql, (resSet, counter) -> {
-Note newNote = new Note();
+        return jdbcTemplate.query(
 
-newNote.setNoteId(resSet.getInt("note_id"));
-newNote.setUserId(resSet.getInt("user_id"));
-newNote.setRecipeId(resSet.getInt("recipe_id"));
-newNote.setNoteText(resSet.getString("note_text"));
+                sql, (resSet, counter) -> {
+                    Note newNote = new Note();
 
+                    newNote.setNoteId(resSet.getInt("note_id"));
+                    newNote.setUserId(resSet.getInt("user_id"));
+                    newNote.setRecipeId(resSet.getInt("recipe_id"));
+                    newNote.setNoteText(resSet.getString("note_text"));
 
-return newNote;
- }, userId);
-
+                    return newNote;
+                }, userId);
 
     }// save
 
@@ -70,3 +64,4 @@ return newNote;
         return "notremoved";
     }
 }
+*/

@@ -1,6 +1,7 @@
+
 package com.foodapp.backend.controllers;
 
-import com.foodapp.backend.UserService;
+import com.foodapp.backend.services.UserService;
 import com.foodapp.backend.entities.User;
 import com.foodapp.backend.repositories.UserRepository;
 import org.springframework.http.ResponseEntity;

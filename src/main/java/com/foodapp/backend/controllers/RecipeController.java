@@ -3,8 +3,10 @@ package com.foodapp.backend.controllers;
 import com.foodapp.backend.entities.Recipe;
 import com.foodapp.backend.repositories.RecipeRepository;
 import org.springframework.web.bind.annotation.*;
+import com.foodapp.backend.services.SavedService;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/recipes")
@@ -12,9 +14,11 @@ import java.util.List;
 public class RecipeController {
 
     private final RecipeRepository recipeRepository;
+    private final SavedService savedService;
 
-    public RecipeController(RecipeRepository recipeRepository) {
+    public RecipeController(RecipeRepository recipeRepository, SavedService savedService) {
         this.recipeRepository = recipeRepository;
+        this.savedService = savedService;
     }
 
     @GetMapping
@@ -40,6 +44,11 @@ public class RecipeController {
     @GetMapping("/category/{category}")
     public List<Recipe> getByCategory(@PathVariable String category) {
         return recipeRepository.findByCategoryIgnoreCase(category);
+    }
+
+    @GetMapping("/categories")
+    public List<Map<String, Object>> getCategoryCounts() {
+        return savedService.getCategoryCounts();
     }
     
     // KM: IDK if this is one we need for our app functionality 

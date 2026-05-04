@@ -5,19 +5,21 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import RecipeCard from '../components/RecipeCard';
-import { getSavedRecipes, toggleSavedRecipe } from '../services/userDataService';
 import { getRecipes } from '../services/recipeService';
 import { useAuth } from '../context/AuthContext';
+import { getSavedRecipes, toggleSavedRecipe, getSavedRecipeCount } from '../services/userDataService';
 
 export default function SavedPage() {
   const { currentUser } = useAuth();
   const [savedIds, setSavedIds]   = useState([]);
   const [allRecipes, setAllRecipes] = useState([]);
+  const [savedCount, setSavedCount] = useState(0);
 
   // Load the user's saved recipe IDs and all recipes so we can join them
   useEffect(() => {
     getSavedRecipes(currentUser.userId).then(setSavedIds);
     getRecipes().then(setAllRecipes);
+    getSavedRecipeCount(currentUser.userId).then(setSavedCount);
   }, [currentUser.userId]);
 
   // Filter the full recipe list down to just the ones the user has saved
@@ -27,13 +29,14 @@ export default function SavedPage() {
     await toggleSavedRecipe(currentUser.userId, recipeId);
     // Remove from local state so the card disappears immediately
     setSavedIds((prev) => prev.filter((id) => id !== recipeId));
+    setSavedCount((prev) => Math.max(0, prev - 1));
   }
 
   return (
     <div className="page">
       <div className="page-header">
         <h1>Saved Recipes</h1>
-        <p>{savedRecipes.length} recipe{savedRecipes.length !== 1 ? 's' : ''} saved</p>
+        <p>{savedCount} recipe{savedCount !== 1 ? 's' : ''} saved</p>      
       </div>
 
       {savedRecipes.length === 0 ? (

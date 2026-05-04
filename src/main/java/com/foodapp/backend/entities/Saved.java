@@ -1,65 +1,50 @@
 package com.foodapp.backend.entities;
 
 import jakarta.persistence.*;
+
 @Entity
 @Table(name = "saved_recipes")
 public class Saved {
 
-//  user_id INT NOT NULL,
-//     recipe_id INT NOT NULL,
-//     PRIMARY KEY (user_id, recipe_id),
-//     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
-//     FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
+    @EmbeddedId
+    private SavedKey savedKey;
 
-
-
-   @Id
-   // @GeneratedValue(strategy = GenerationType.IDENTITY)
-
-   @EmbeddedId
-  private SavedKey savedKey;
-
- @ManyToOne
+    @ManyToOne
     @MapsId("userId")
-    @JoinColumn(name ="userId")
+    @JoinColumn(name = "user_Id")
     private User user;
 
-     @ManyToOne
+    @ManyToOne
     @MapsId("recipeId")
-    @JoinColumn(name ="recipeId")
+    @JoinColumn(name = "recipe_Id")
     private Recipe recipe;
 
-    public Saved(){
-        
-    }//contructor
+    public Saved() {
+    }
 
-//    @Column(name = "user_id")
-//     private Integer user_id;
+    public Saved(User user, Recipe recipe) {
+        this.user = user;
+        this.recipe = recipe;
+        this.savedKey = new SavedKey(user.getUserId(), recipe.getRecipeId());
+    }
 
-//      @Column(name = "recipe_id")
-//     private int recipe_id;
-public Saved(User user, Recipe recipe) {
-
-    this.user= user;
-    this.recipe = recipe;
-    this.savedKey = new SavedKey(user.getUserId(), recipe.getRecipeId());
-}
-    public SavedKey getKey(){
+    public SavedKey getKey() {
         return savedKey;
     }
-    
-     public void setKey(SavedKey savedKey){
-        this.savedKey= savedKey;
+
+    public void setKey(SavedKey savedKey) {
+        this.savedKey = savedKey;
     }
-    
+
     public User getUser() {
         return user;
     }
-     public Recipe getSavedRecipe() {
+
+    public Recipe getSavedRecipe() {
         return recipe;
     }
 
-       public void setUserId(User user) {
+    public void setUserId(User user) {
         this.user = user;
     }
 

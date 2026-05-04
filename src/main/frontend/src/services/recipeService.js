@@ -71,3 +71,8 @@ export async function getRecipeById(recipeId) {
   const data = await res.json();
   return data ? adaptRecipe(data) : null;
 }
+
+export async function getCategoryCounts() {
+  const res = await fetch(`${API_BASE}/api/recipes/categories`);
+  return res.json();
+}
