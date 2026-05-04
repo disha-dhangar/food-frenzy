@@ -45,7 +45,7 @@ export default function RecipeDetailPage() {
     for (const ing of recipe.ingredients) {
       await addShoppingItem(currentUser.userId, {
         name: ing.name,
-        quantity: `${ing.quantity} ${ing.unit}`,
+        quantity: ing.quantity || '',
         recipeId: recipe.recipeId,
       });
     }

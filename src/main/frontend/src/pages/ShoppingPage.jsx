@@ -51,7 +51,8 @@ function aggregateItems(items, allRecipes) {
       };
     }
 
-    const qty = extractQtyPrefix(item.name);
+    // prefer the stored quantity field; fall back to extracting from name for older items
+    const qty = (item.quantity && item.quantity.trim()) ? item.quantity.trim() : extractQtyPrefix(item.name);
     if (qty) groups[key].quantities.push(qty);
     groups[key].itemIds.push(item.itemId);
 

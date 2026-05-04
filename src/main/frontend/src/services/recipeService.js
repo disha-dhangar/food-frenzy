@@ -23,6 +23,20 @@ function parseRVector(str) {
   return items.length > 0 ? items : null;
 }
 
+// Splits "2 cups Basmati rice - soaked" into { quantity: "2 cups", name: "Basmati rice - soaked" }
+function splitIngredientQty(raw) {
+  let s = raw.trim();
+  s = s.replace(/^ingredient\s*\d+\s*[-:]\s*/i, '').trim();
+  s = s.replace(/\(\s*[\d\s\/.]+\s*(?:oz|g|kg|ml|lbs?|cups?|tsp|tbsp)\.?\s*\)/gi, '').trim();
+  // number + unit word (e.g. "2 cups", "1/4 tsp", "300 grams", "1-1/2 tablespoons")
+  const unitMatch = s.match(/^([\d\s\/.\-]+(?:to\s+\d+\s+)?(?:oz|pkg|tsp|tbsp|tblsp|tbp|tbs|cups?|bunch(?:es)?|lbs?|pounds?|kg|grams?|g(?!\w)|ml|cloves?|handful|large|medium|small|sticks?|leaves?|tablespoons?|teaspoons?|sprigs?|inch(?:es)?|pinch(?:es)?)\s+)/i);
+  if (unitMatch) return { quantity: unitMatch[0].trim(), name: s.slice(unitMatch[0].length).trim() };
+  // bare number followed by a capitalised word (e.g. "3 Onions", "2 Tomatoes")
+  const numMatch = s.match(/^([\d\s\/.\-]+)\s+(?=[A-Z])/);
+  if (numMatch) return { quantity: numMatch[1].trim(), name: s.slice(numMatch[0].length).trim() };
+  return { quantity: '', name: s };
+}
+
 function adaptRecipe(r) {
   // ingredients: try R vector format first, fall back to comma-split
   const rawIngredients = (r.ingredients || '').trim();
@@ -31,9 +45,8 @@ function adaptRecipe(r) {
 
   const ingredients = ingredientNames
     .map((s, i) => {
-      // strip "Ingredient 1:" / "INGREDIENT 2 -" label prefixes the same way we strip "step 1" from instructions
-      const name = s.replace(/^ingredient\s*\d+\s*[-:]\s*/i, '').trim();
-      return { ingredientId: `ing-${r.recipeId}-${i}`, quantity: '', unit: '', name };
+      const { quantity, name } = splitIngredientQty(s);
+      return { ingredientId: `ing-${r.recipeId}-${i}`, quantity, unit: '', name };
     })
     .filter(ing => ing.name && !/^ingredient\s*\d+$/i.test(ing.name));
 
