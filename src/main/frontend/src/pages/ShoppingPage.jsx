@@ -4,80 +4,70 @@
 //   in userDataService.js will call the real API
 
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { getShoppingItems, addShoppingItem, updateShoppingItem, deleteShoppingItem } from '../services/userDataService';
 import { getRecipes } from '../services/recipeService';
 import { useAuth } from '../context/AuthContext';
 
-// Parse a quantity string like "2 cups" or "200g" into { amount, unit }
-// Returns null for amount if it can't be parsed as a number
-function parseQuantity(str) {
-  if (!str || !str.trim()) return { amount: null, unit: '' };
-  const match = str.trim().match(/^([0-9.\/]+)\s*(.*)$/);
-  if (!match) return { amount: null, unit: str.trim() };
-  // Handle simple fractions like "1/2"
-  const rawAmount = match[1].includes('/')
-    ? match[1].split('/').reduce((a, b) => parseFloat(a) / parseFloat(b))
-    : parseFloat(match[1]);
-  return { amount: rawAmount, unit: match[2].trim().toLowerCase() };
+// Ingredients from the DB look like "2 cups Olive Oil" or "1 tbsp Olive Oil" —
+// the quantity is baked into the name string. This strips the leading amount + unit
+// so we can group by just the ingredient name.
+function extractIngredientName(str) {
+  let s = str.trim();
+  // remove parenthetical measurements anywhere in the leading portion e.g. "(10 oz.)" or "(2 lbs)"
+  s = s.replace(/\(\s*[\d\s\/.]+\s*(?:oz|g|kg|ml|lbs?|cups?|tsp|tbsp)\.?\s*\)/gi, '').trim();
+  // remove leading numbers, fractions, decimals, and ranges like "6 to 8"
+  s = s.replace(/^[\d\s\/.\-]+(?:to\s+\d+\s+)?\s*/i, '');
+  // remove a leading unit word
+  s = s.replace(/^(oz|pkg|tsp|tbsp|tblsp|tbp|tbs|cups?|bunch(?:es)?|lbs?|kg|g(?!\w)|ml|cloves?|handful|large|medium|small|sticks?|leaves?|skinned|chopped|grated\s+zest(?:\s+of\s+\d+)?|to\s+serve)\.?\s+/i, '');
+  return s.trim() || str.trim();
 }
 
-// Format a number for display — drop unnecessary decimal places
-function formatAmount(n) {
-  if (n === null) return '';
-  return Number.isInteger(n) ? String(n) : parseFloat(n.toFixed(2)).toString();
+// Returns the leading quantity/unit prefix — the part before the ingredient name.
+// e.g. "2 cups Olive Oil" → "2 cups"
+function extractQtyPrefix(str) {
+  const name = extractIngredientName(str);
+  const idx = str.toLowerCase().indexOf(name.toLowerCase());
+  return idx > 0 ? str.slice(0, idx).trim() : '';
 }
 
-// Aggregate a flat list of shopping items into combined groups.
-// Items with the same name + unit get merged and their amounts are summed.
-// Returns an array of group objects for display.
+// Groups items by base ingredient name. Same ingredient from different recipes
+// gets one row: quantities listed separately, all source recipes shown as links.
 function aggregateItems(items, allRecipes) {
   const groups = {};
 
   items.forEach((item) => {
-    const { amount, unit } = parseQuantity(item.quantity);
-    // Group key: lowercase name + unit so "2 cups flour" and "1 cup flour" combine
-    const key = `${item.name.toLowerCase().trim()}__${unit}`;
+    const baseName = extractIngredientName(item.name);
+    const key      = baseName.toLowerCase();
 
     if (!groups[key]) {
       groups[key] = {
-        name: item.name,
-        unit,
-        totalAmount: 0,
-        hasAmount: false,
-        itemIds: [],       // all underlying item IDs in this group
-        recipeIds: new Set(),
+        name: baseName,
+        quantities: [],
+        itemIds: [],
+        recipeMap: {},
       };
     }
 
-    if (amount !== null) {
-      groups[key].totalAmount += amount;
-      groups[key].hasAmount = true;
-    }
+    const qty = extractQtyPrefix(item.name);
+    if (qty) groups[key].quantities.push(qty);
     groups[key].itemIds.push(item.itemId);
-    if (item.recipeId) groups[key].recipeIds.add(item.recipeId);
+
+    if (item.recipeId) {
+      const match = allRecipes.find((r) => r.recipeId === item.recipeId);
+      if (match) groups[key].recipeMap[match.recipeId] = { id: match.recipeId, title: match.title };
+    }
   });
 
-  // Build the final display-ready list from the groups
   return Object.values(groups).map((g) => {
-    const recipeNames = [...g.recipeIds]
-      .map((id) => allRecipes.find((r) => r.recipeId === id)?.title)
-      .filter(Boolean);
-
-    // Format the quantity string: "3 cups" or just "handful" if no numeric amount
-    const displayQty = g.hasAmount
-      ? `${formatAmount(g.totalAmount)}${g.unit ? ' ' + g.unit : ''}`
-      : g.unit || '';
-
-    // Group is checked only when ALL underlying items are checked
     const allChecked = g.itemIds.every((id) =>
       items.find((i) => i.itemId === id)?.checked
     );
-
     return {
       name: g.name,
-      displayQty,
+      displayQty: g.quantities.join(', '),
       itemIds: g.itemIds,
-      recipeNames,
+      recipes: Object.values(g.recipeMap),
       allChecked,
     };
   });
@@ -141,13 +131,16 @@ export default function ShoppingPage() {
   const hasChecked = items.some((i) => i.checked);
   const remaining  = aggregated.filter((g) => !g.allChecked).length;
 
-  // Get the distinct set of recipe names that appear in the list
-  const recipesInList = [...new Set(
+  // Get the distinct set of recipes that appear in the list, with IDs for linking
+  const recipesInList = Object.values(
     items
       .filter((i) => i.recipeId)
-      .map((i) => allRecipes.find((r) => r.recipeId === i.recipeId)?.title)
-      .filter(Boolean)
-  )];
+      .reduce((acc, i) => {
+        const match = allRecipes.find((r) => r.recipeId === i.recipeId);
+        if (match && !acc[match.recipeId]) acc[match.recipeId] = { id: match.recipeId, title: match.title };
+        return acc;
+      }, {})
+  );
 
   return (
     <div className="page">
@@ -161,8 +154,8 @@ export default function ShoppingPage() {
         <div className="recipes-in-list">
           <span className="recipes-in-list-label">Recipes in this list:</span>
           <div className="recipes-in-list-tags">
-            {recipesInList.map((name) => (
-              <span key={name} className="tag">{name}</span>
+            {recipesInList.map((r) => (
+              <Link key={r.id} to={`/recipe/${r.id}`} className="tag" style={{ textDecoration: 'none' }}>{r.title}</Link>
             ))}
           </div>
         </div>
@@ -199,10 +192,16 @@ export default function ShoppingPage() {
               />
               <div className="shopping-item-info">
                 <span className="shopping-item-name">{group.name}</span>
-                {/* Show which recipes this ingredient came from */}
-                {group.recipeNames.length > 0 && (
+                {/* Show which recipes this ingredient came from as clickable links */}
+                {group.recipes.length > 0 && (
                   <span className="shopping-item-source">
-                    from: {group.recipeNames.join(', ')}
+                    from:{' '}
+                    {group.recipes.map((r, i) => (
+                      <span key={r.id}>
+                        <Link to={`/recipe/${r.id}`}>{r.title}</Link>
+                        {i < group.recipes.length - 1 ? ', ' : ''}
+                      </span>
+                    ))}
                   </span>
                 )}
               </div>
