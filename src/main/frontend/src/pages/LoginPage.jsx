@@ -36,11 +36,6 @@ export default function LoginPage() {
         <h2>Welcome back</h2>
         <p>Log in to access your saved recipes and shopping list.</p>
 
-        {/* Demo credentials so teammates can test without signing up */}
-        <div className="form-hint">
-          Demo login: <strong>test@recipevault.com</strong> / <strong>password123</strong>
-        </div>
-
         {error && <div className="form-error">{error}</div>}
 
         <form onSubmit={handleSubmit}>
