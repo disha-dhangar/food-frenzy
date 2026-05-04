@@ -17,6 +17,8 @@ export default function BrowsePage() {
   const PAGE_SIZE = 50;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [recommended, setRecommended] = useState([]);
+  const [showAllCategories, setShowAllCategories] = useState(false);
+  const CATEGORY_LIMIT = 12;
 
   useEffect(() => {
     getRecipes().then((data) => {
@@ -33,19 +35,17 @@ export default function BrowsePage() {
     setVisibleCount(PAGE_SIZE);
   }, [search, activeCategory, activeCuisine]);
 
-  const cuisines = [...new Set(recipes.map((r) => r.area))].sort();
+  const cuisines = [...new Set(recipes.map((r) => r.cuisine))].sort();
 
   const filtered = recipes.filter((r) => {
     const q = search.toLowerCase();
 
     const matchesSearch =
       !q ||
-      r.name?.toLowerCase().includes(q) ||
-      r.area?.toLowerCase().includes(q) ||
-      r.category?.toLowerCase().includes(q);
+      r.title?.toLowerCase().includes(q);
 
     const matchesCategory = !activeCategory || r.category === activeCategory;
-    const matchesCuisine = !activeCuisine || r.area === activeCuisine;
+    const matchesCuisine = !activeCuisine || r.cuisine === activeCuisine;
 
     return matchesSearch && matchesCategory && matchesCuisine;
   });
@@ -71,7 +71,7 @@ export default function BrowsePage() {
       <div className="search-bar">
         <input
           type="text"
-          placeholder="Search by name, cuisine, or category..."
+          placeholder="Search by name..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -81,7 +81,7 @@ export default function BrowsePage() {
         <div className="filter-group">
           <span className="filter-label">Category</span>
 
-          {categoryCounts.map((cat) => (
+          {(showAllCategories ? categoryCounts : categoryCounts.slice(0, CATEGORY_LIMIT)).map((cat) => (
             <button
               key={cat.category}
               className={`filter-pill ${activeCategory === cat.category ? 'active' : ''}`}
@@ -92,6 +92,15 @@ export default function BrowsePage() {
               {cat.category} ({cat.count})
             </button>
           ))}
+          {categoryCounts.length > CATEGORY_LIMIT && (
+            <button
+              className="filter-pill"
+              onClick={() => setShowAllCategories((v) => !v)}
+              style={{ fontStyle: 'italic' }}
+            >
+              {showAllCategories ? 'Show less' : `+${categoryCounts.length - CATEGORY_LIMIT} more`}
+            </button>
+          )}
         </div>
 
         <div className="filter-group">
