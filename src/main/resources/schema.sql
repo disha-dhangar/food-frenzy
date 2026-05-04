@@ -1,3 +1,7 @@
+
+CREATE DATABASE IF NOT EXISTS recipevault;
+USE recipevault;
+
 CREATE TABLE if not exists recipes (
     recipe_id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(255) NOT NULL,
@@ -53,4 +57,5 @@ CREATE TABLE if not exists recipe_extra (
 
 CREATE INDEX idx_recipes_category ON recipes(category);
 CREATE INDEX idx_saved_recipes_user_id ON saved_recipes(user_id);
+
 
