@@ -8,7 +8,7 @@ This application addresses the fragmentation of finding recipes online by bringi
 CONTRIBUTORS: 
 Disha Dhangar - backend developer, user authentication, database manager, documentation
 
-Eesha Kumthekar - frontend developer, reicipe notes feature, tester
+Eesha Kumthekar - backend developer, reicipe notes feature, saved feature, tester
 
 Kathryn McNeely - backend developer, home page recipes feature, database manager
 
