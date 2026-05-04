@@ -1,1 +1,22 @@
-TODO (queries affected by indexes & time consumption)
+Index 1:
+CREATE INDEX idx_recipes_category ON recipes(category);
+
+Affected query example:
+SELECT recipe_id, name, area, category
+FROM recipes
+WHERE category = 'Dessert';
+
+Time before index: 0.00316800 seconds
+Time after index: 0.01173100 seconds
+
+Index 2:
+CREATE INDEX idx_saved_recipes_user_id ON saved_recipes(user_id);
+
+Affected query example:
+SELECT r.recipe_id, r.name, r.area, r.category
+FROM saved_recipes sr
+JOIN recipes r ON sr.recipe_id = r.recipe_id
+WHERE sr.user_id = 1;
+
+Time before index: 0.00879025 seconds
+Time after index: 0.00380975 seconds

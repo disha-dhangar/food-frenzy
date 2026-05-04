@@ -103,7 +103,7 @@ export async function getNoteForRecipe(userId, recipeId) {
 }
 
   export async function getSavedRecipeCount(userId){
-    const res = await fetch(`${API_BASE}/api/saved_recipes/count/${userId}/count`);
+    const res = await fetch(`${API_BASE}/api/saved_recipes/${userId}/count`);
     return res.json();
   }
   
