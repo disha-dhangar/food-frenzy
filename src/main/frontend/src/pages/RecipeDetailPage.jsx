@@ -73,6 +73,28 @@ export default function RecipeDetailPage() {
         ))}
       </div>
 
+      {/* Action buttons — only show if the user is logged in */}
+      {currentUser && (
+        <div className="detail-actions">
+          <button
+            className={saved ? 'btn-secondary' : 'btn-primary'}
+            onClick={handleToggleSave}
+          >
+            {saved ? '✓ Saved' : 'Save Recipe'}
+          </button>
+
+          <button className="btn-secondary" onClick={handleAddAllToShopping}>
+            + Add to Shopping List
+          </button>
+
+          <Link to={`/notes/${recipeId}`}>
+            <button className="btn-secondary">📝 My Notes</button>
+          </Link>
+
+          {savedMsg && <span style={{ color: 'var(--green)', fontSize: '0.88rem', alignSelf: 'center' }}>{savedMsg}</span>}
+          {addedMsg && <span style={{ color: 'var(--green)', fontSize: '0.88rem', alignSelf: 'center' }}>{addedMsg}</span>}
+        </div>
+      )}
 
       {/* Ingredients + instructions in a two-column layout */}
       <div className="detail-layout">
@@ -97,29 +119,6 @@ export default function RecipeDetailPage() {
           </ol>
         </div>
       </div>
-
-      {/* Action buttons — only show if the user is logged in */}
-      {currentUser && (
-        <div className="detail-actions">
-          <button
-            className={saved ? 'btn-secondary' : 'btn-primary'}
-            onClick={handleToggleSave}
-          >
-            {saved ? '✓ Saved' : 'Save Recipe'}
-          </button>
-
-          <button className="btn-secondary" onClick={handleAddAllToShopping}>
-            + Add to Shopping List
-          </button>
-
-          <Link to={`/notes/${recipeId}`}>
-            <button className="btn-secondary">📝 My Notes</button>
-          </Link>
-
-          {savedMsg && <span style={{ color: 'var(--green)', fontSize: '0.88rem', alignSelf: 'center' }}>{savedMsg}</span>}
-          {addedMsg && <span style={{ color: 'var(--green)', fontSize: '0.88rem', alignSelf: 'center' }}>{addedMsg}</span>}
-        </div>
-      )}
     </div>
   );
 }

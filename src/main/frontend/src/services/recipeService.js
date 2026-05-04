@@ -20,13 +20,29 @@ function adaptRecipe(r) {
     .map((s, i) => ({ ingredientId: `ing-${r.recipeId}-${i}`, quantity: '', unit: '', name: s.trim() }))
     .filter(ing => ing.name);
 
-  // steps comes as a newline-separated string from the DB, e.g.:
-  //   "Preheat oven to 350F.\nMix the batter.\nBake for 30 minutes."
-  // split on newlines so each step becomes its own string in the array
-  const instructions = (r.steps || '')
-    .split('\n')
-    .map(s => s.trim())
-    .filter(Boolean);
+  // steps in the DB come in several formats depending on the recipe source:
+  //   "step one | step two | step three"   (pipe-separated)
+  //   "step one\nstep two\nstep three"     (newline-separated)
+  //   "step one.Step two.Step three"       (period+capital runon)
+  //   "*Section header\nstep one..."       (asterisk section headers)
+  const rawSteps = (r.steps || '').replace(/\xa0/g, ' ').replace(/\r\n/g, '\n').trim();
+
+  let instructions;
+  if (rawSteps.includes(' | ')) {
+    instructions = rawSteps.split(' | ');
+  } else if (rawSteps.includes('\n')) {
+    instructions = rawSteps.split('\n');
+  } else {
+    // sentences run together — split on period directly followed by a capital letter
+    instructions = rawSteps
+      .split(/\.(?=[A-Z])/)
+      .map((s, i, arr) => i < arr.length - 1 ? s + '.' : s);
+  }
+
+  instructions = instructions
+    .map(s => s.replace(/^\*+\s*/, '').trim())  // strip leading * from section headers
+    .filter(Boolean)
+    .filter(s => !/^step\s*\d/i.test(s));  // strip "step 1" / "STEP 2 - TITLE" label lines
 
   return {
     recipeId: r.recipeId,
