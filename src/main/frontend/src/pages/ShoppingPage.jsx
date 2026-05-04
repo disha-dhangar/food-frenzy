@@ -14,6 +14,8 @@ import { useAuth } from '../context/AuthContext';
 // so we can group by just the ingredient name.
 function extractIngredientName(str) {
   let s = str.trim();
+  // strip "Ingredient 1:" / "Ingredient 2 -" label prefixes (mirrors step label fix in recipeService)
+  s = s.replace(/^ingredient\s*\d+\s*[-:]\s*/i, '').trim();
   // remove parenthetical measurements anywhere in the leading portion e.g. "(10 oz.)" or "(2 lbs)"
   s = s.replace(/\(\s*[\d\s\/.]+\s*(?:oz|g|kg|ml|lbs?|cups?|tsp|tbsp)\.?\s*\)/gi, '').trim();
   // remove leading numbers, fractions, decimals, and ranges like "6 to 8"

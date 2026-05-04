@@ -11,16 +11,34 @@ const API_BASE = 'http://localhost:8080';
 //   area         →  cuisine  (the CSV calls it "area", we call it "cuisine")
 //   ingredients  →  ingredients  (DB stores as one big string, we split into array)
 //   steps        →  instructions (DB stores as one big string, we split into array)
+// some recipes in the dataset store ingredients/steps as an R vector: c("item1", "item2", ...)
+// this extracts the quoted strings out of that format
+function parseRVector(str) {
+  const s = str.replace(/\xa0/g, ' ').replace(/\n/g, ' ').trim();
+  if (!s.startsWith('c(')) return null;
+  const items = [];
+  const re = /"((?:[^"\\]|\\.)*)"/g;
+  let m;
+  while ((m = re.exec(s)) !== null) items.push(m[1]);
+  return items.length > 0 ? items : null;
+}
+
 function adaptRecipe(r) {
-  // ingredients comes as a comma-separated string from the DB, e.g.:
-  //   "2 cups flour, 1 tsp salt, 3 eggs"
-  // split on commas and turn each chunk into the object shape our pages expect
-  const ingredients = (r.ingredients || '')
-    .split(',')
-    .map((s, i) => ({ ingredientId: `ing-${r.recipeId}-${i}`, quantity: '', unit: '', name: s.trim() }))
-    .filter(ing => ing.name);
+  // ingredients: try R vector format first, fall back to comma-split
+  const rawIngredients = (r.ingredients || '').trim();
+  const ingredientNames = parseRVector(rawIngredients)
+    || rawIngredients.split(',').map(s => s.trim()).filter(Boolean);
+
+  const ingredients = ingredientNames
+    .map((s, i) => {
+      // strip "Ingredient 1:" / "INGREDIENT 2 -" label prefixes the same way we strip "step 1" from instructions
+      const name = s.replace(/^ingredient\s*\d+\s*[-:]\s*/i, '').trim();
+      return { ingredientId: `ing-${r.recipeId}-${i}`, quantity: '', unit: '', name };
+    })
+    .filter(ing => ing.name && !/^ingredient\s*\d+$/i.test(ing.name));
 
   // steps in the DB come in several formats depending on the recipe source:
+  //   c("step one", "step two")            (R vector)
   //   "step one | step two | step three"   (pipe-separated)
   //   "step one\nstep two\nstep three"     (newline-separated)
   //   "step one.Step two.Step three"       (period+capital runon)
@@ -28,7 +46,10 @@ function adaptRecipe(r) {
   const rawSteps = (r.steps || '').replace(/\xa0/g, ' ').replace(/\r\n/g, '\n').trim();
 
   let instructions;
-  if (rawSteps.includes(' | ')) {
+  const rSteps = parseRVector(rawSteps);
+  if (rSteps) {
+    instructions = rSteps;
+  } else if (rawSteps.includes(' | ')) {
     instructions = rawSteps.split(' | ');
   } else if (rawSteps.includes('\n')) {
     instructions = rawSteps.split('\n');
