@@ -20,7 +20,7 @@ export default function SignupPage() {
     e.preventDefault();
     setError('');
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.com$/.test(email)) {
       setError('Please enter a valid email address (e.g. name@example.com).');
       return;
     }
