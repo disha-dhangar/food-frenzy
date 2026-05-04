@@ -9,6 +9,7 @@ UNLOCK TABLES;
 
 LOCK TABLES `recipe_extra` WRITE;
 /*!40000 ALTER TABLE `recipe_extra` DISABLE KEYS */;
+INSERT INTO `users` VALUES (1,'John Doe','john.doe@gmail.com','#therealjd123*'),(2,'Jane Doe','jane.doe@outlook.com','#actualjanedoe321*'),(3,'James Smith','js@gmail.com','#jsIsCool101*');
 /*!40000 ALTER TABLE `recipe_extra` ENABLE KEYS */;
 UNLOCK TABLES;
 
