@@ -51,7 +51,6 @@ CREATE TABLE if not exists recipe_extra (
     FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
 );
 
-DROP INDEX idx_recipes_category ON recipes;
-DROP INDEX idx_saved_recipes_user_id ON saved_recipes;
 CREATE INDEX idx_recipes_category ON recipes(category);
 CREATE INDEX idx_saved_recipes_user_id ON saved_recipes(user_id);
+
