@@ -18,11 +18,15 @@ export default function LoginPage() {
     e.preventDefault();
     setError('');
 
-    const result = await login(email, password);
-    if (result.success) {
-      navigate('/');
-    } else {
-      setError(result.error);
+    try {
+      const result = await login(email, password);
+      if (result.success) {
+        navigate('/');
+      } else {
+        setError('Incorrect email or password.');
+      }
+    } catch {
+      setError('Incorrect email or password.');
     }
   }
 

@@ -20,6 +20,11 @@ export default function SignupPage() {
     e.preventDefault();
     setError('');
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Please enter a valid email address (e.g. name@example.com).');
+      return;
+    }
+
     if (password.length < 8) {
       setError('Password must be at least 8 characters.');
       return;
@@ -29,11 +34,20 @@ export default function SignupPage() {
       return;
     }
 
-    const result = await signup(name, email, password);
-    if (result.success) {
-      navigate('/');
-    } else {
-      setError(result.error);
+    try {
+      const result = await signup(name, email, password);
+      if (result.success) {
+        navigate('/');
+      } else {
+        const msg = (result.error || '').toLowerCase();
+        if (msg.includes('email') || msg.includes('exist') || msg.includes('duplicate')) {
+          setError('An account with this email already exists.');
+        } else {
+          setError(result.error || 'An account with this email already exists.');
+        }
+      }
+    } catch {
+      setError('An account with this email already exists.');
     }
   }
 
