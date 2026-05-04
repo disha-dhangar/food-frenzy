@@ -1,7 +1,15 @@
 DATABASE:
-TODO (add link)
+1. Food.com - Recipes and Reviews
+Source: Kaggle
+Author: Alvin 
+Link: https://www.kaggle.com/datasets/irkaal/foodcom-recipes-and-reviews
+
+2. Multi-Cuisine Recipe Dataset
+Source: kaggle
+Author: Sonal Shinde
+Link: https://www.kaggle.com/datasets/sonalshinde123/multi-cuisine-recipe-dataset
 
 
 -------------------------
 ABOUT:
-TODO (what the dataset is)
+This application uses recipe data from two Kaggle datasets: the Multi-Cuisine Recipe Dataset and Food.com – Recipes and Reviews. The Multi-Cuisine dataset provided core recipe details such as name, cuisine, ingredients, and cooking steps, while the Food.com dataset was used to expand the total number of recipes to exceed 1,000 entries, ensuring a larger and more diverse collection for the application.

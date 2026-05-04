@@ -1,1 +1,1 @@
-TODO (approach to securely store user passwords)
+We securely store user passwords by applying BCrypt hashing as used in Project 2. When a user registers, their plain text password is never stored directly. It is instead hashed using BCrypt and the resulting hash is saved in the database. During login, the entered password is compared against the stored hash using BCrypt’s matching function. This ensures that even if the database is accessed, the original passwords cannot be recovered, protecting user privacy and security.

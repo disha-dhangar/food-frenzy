@@ -1,34 +1,52 @@
 ABOUT:
-TODO
+This application addresses the fragmentation of finding recipes online by bringing recipes, grocery lists, and personal notes into a single, database-backed system to make the cooking workflow more organized and efficient. Key features include secure user authentication, the ability to browse and search over 1,000 recipes with advanced filtering, and access to comprehensive recipe details including ingredients and step-by-step instructions. Users can further personalize their experience by saving favorite recipes, adding personal notes, and moving ingredients from any recipe directly to their grocery list.  
 
 
 -------------------------
 
 
 CONTRIBUTORS: 
-Disha Dhangar - 
+Disha Dhangar - backend developer, user authentication, database manager, documentation
 
-Eesha Kumthekar - 
+Eesha Kumthekar - frontend developer, reicipe notes feature, tester
 
-Kathryn McNeely - 
+Kathryn McNeely - backend developer, home page recipes feature, database manager
 
-Kerry Syhavong - 
+Kerry Syhavong - frontend developer, foundational UI, connecting with backend  
 
-Emily Zhuang -  
+Emily Zhuang - frontend developer, search & filter feature, tester
 
 
 -------------------------
 
 
 RESOURCES:
-TODO (technologies and 3rd party libraries)
+Backend: Java, Spring Boot, JDBC, BCryptPasswordEncoder
+Frontend: React, JavaScript
+Database: MySQL
+Third-Party Libraries: commons-csv (read and process CSV file from dataset)
 
 
 -------------------------
 DATABASE:
-TODO (database name, username, and password for JDBC connection)
+Name: recipevault
+Username: root
+Password: mysqlpass
 
 
 -------------------------
 DEMO DATA:
-TODO (test username and password pairs)
+1. 
+Name: John Doe
+Email: john.doe@gmail.com
+Password: #therealjd123*
+
+2. 
+Name: Jane Doe
+Email: jane.doe@outlook.com
+Password: #actualjanedoe321*
+
+3.
+Name: James Smith
+Email: js@gmail.com
+Password: #jsIsCool101*
